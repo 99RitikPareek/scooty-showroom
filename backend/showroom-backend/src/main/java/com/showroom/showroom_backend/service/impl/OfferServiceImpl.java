@@ -12,6 +12,7 @@ import com.showroom.showroom_backend.service.OfferService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -32,6 +33,8 @@ public class OfferServiceImpl implements OfferService {
 
     @Override
     public OfferResponse createOffer(OfferRequest request) {
+
+        validateDateRange(request.getStartDate(), request.getEndDate());
 
         Vehicle vehicle = vehicleRepository.findById(request.getVehicleId())
                 .orElseThrow(() ->
@@ -88,9 +91,11 @@ public class OfferServiceImpl implements OfferService {
     @Override
     @Transactional(readOnly = true)
     public List<OfferResponse> getActiveOffers() {
-
+        LocalDate today = LocalDate.now();
         return offerRepository.findByActiveTrue()
                 .stream()
+                .filter(offer -> (offer.getStartDate() == null || !today.isBefore(offer.getStartDate()))
+                        && (offer.getEndDate() == null || !today.isAfter(offer.getEndDate())))
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -115,6 +120,8 @@ public class OfferServiceImpl implements OfferService {
     public OfferResponse updateOffer(
             Long id,
             OfferRequest request) {
+
+        validateDateRange(request.getStartDate(), request.getEndDate());
 
         Offer offer = offerRepository.findById(id)
                 .orElseThrow(() ->
@@ -159,6 +166,12 @@ public class OfferServiceImpl implements OfferService {
                 );
 
         offerRepository.delete(offer);
+    }
+
+    private void validateDateRange(LocalDate startDate, LocalDate endDate) {
+        if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
+            throw new IllegalArgumentException("Offer end date cannot be before start date.");
+        }
     }
 
     private OfferResponse mapToResponse(Offer offer) {

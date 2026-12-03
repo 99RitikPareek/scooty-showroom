@@ -18,13 +18,32 @@ public class CorsConfig {
     @Value("${app.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}")
     private String[] allowedOrigins;
 
+    private List<String> getValidatedAllowedOrigins() {
+        List<String> origins = Arrays.stream(allowedOrigins)
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty() && !"*".equals(origin))
+                .toList();
+        if (origins.isEmpty()) {
+            throw new IllegalStateException("At least one explicit CORS allowed origin must be configured.");
+        }
+        return origins;
+    }
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
+        List<String> origins = getValidatedAllowedOrigins();
 
-        configuration.setAllowedOriginPatterns(List.of("*"));
+        configuration.setAllowedOrigins(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedHeaders(List.of(
+                "Authorization",
+                "Content-Type",
+                "Accept",
+                "Origin",
+                "X-Requested-With",
+                "Cache-Control"
+        ));
         configuration.setExposedHeaders(List.of("Authorization"));
         configuration.setAllowCredentials(true);
 
@@ -36,13 +55,14 @@ public class CorsConfig {
 
     @Bean
     public WebMvcConfigurer corsConfigurer() {
+        List<String> origins = getValidatedAllowedOrigins();
         return new WebMvcConfigurer() {
 
             @Override
             public void addCorsMappings(CorsRegistry registry) {
 
                 registry.addMapping("/**")
-                        .allowedOriginPatterns("*")
+                        .allowedOrigins(origins.toArray(new String[0]))
                         .allowedMethods(
                                 "GET",
                                 "POST",
@@ -51,7 +71,14 @@ public class CorsConfig {
                                 "PATCH",
                                 "OPTIONS"
                         )
-                        .allowedHeaders("*")
+                        .allowedHeaders(
+                                "Authorization",
+                                "Content-Type",
+                                "Accept",
+                                "Origin",
+                                "X-Requested-With",
+                                "Cache-Control"
+                        )
                         .exposedHeaders("Authorization")
                         .allowCredentials(true);
             }

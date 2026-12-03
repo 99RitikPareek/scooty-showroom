@@ -26,10 +26,13 @@ public class CustomerAuthController {
     // Public Endpoint: Request 6-digit Mobile OTP
     @PostMapping("/send-otp")
     public ResponseEntity<Map<String, String>> sendOtp(@Valid @RequestBody SendOtpRequest request) {
-        String otp = otpService.sendOtp(request.getPhone());
+        otpService.sendOtp(request.getPhone());
+        String phone = request.getPhone().trim();
+        String maskedPhone = phone.length() >= 4
+                ? "******" + phone.substring(phone.length() - 4)
+                : "****";
         return ResponseEntity.ok(Map.of(
-                "message", "OTP sent successfully to " + request.getPhone(),
-                "otp", otp // Provided for development/testing UI display
+                "message", "OTP sent successfully to " + maskedPhone
         ));
     }
 

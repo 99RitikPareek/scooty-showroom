@@ -25,7 +25,7 @@ public class VehicleRequest {
     @NotNull(message = "Vehicle type is required")
     private VehicleType vehicleType;
 
-    @Size(max = 30, message = "Category cannot exceed 30 characters")
+    @Size(max = 100, message = "Category cannot exceed 100 characters")
     private String category;
     private String featuresJson;
     private String specificationsJson;
@@ -40,18 +40,16 @@ public class VehicleRequest {
     @DecimalMin(value = "0.0", inclusive = false, message = "Mileage must be greater than 0")
     private BigDecimal mileage;
 
-    @Size(max = 50, message = "Fuel type cannot exceed 50 characters")
+    @Size(max = 100, message = "Fuel type cannot exceed 100 characters")
     private String fuelType;
 
-    @Size(max = 50, message = "Transmission cannot exceed 50 characters")
+    @Size(max = 500, message = "Transmission cannot exceed 500 characters")
     private String transmission;
 
-    @Size(max = 50, message = "Color cannot exceed 50 characters")
+    @Size(max = 500, message = "Color cannot exceed 500 characters")
     private String color;
-    @Size(
-            max = 2000,
-            message = "Description cannot exceed 2000 characters"
-    )
+
+    @Size(max = 10000, message = "Description cannot exceed 10000 characters")
     private String description;
     private Boolean featured = false;
 

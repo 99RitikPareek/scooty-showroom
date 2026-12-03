@@ -48,18 +48,25 @@ public class CustomerServiceImpl implements CustomerService {
             }
         }
 
-        // Verify OTP if provided
-        if (request.getOtp() != null && !request.getOtp().trim().isEmpty()) {
-            boolean validOtp = otpService.verifyOtp(cleanPhone, request.getOtp());
-            if (!validOtp) {
-                throw new IllegalArgumentException("Invalid or expired OTP. Please try again.");
+        // Require OTP verification for customer phone registration
+        if (request.getOtp() == null || request.getOtp().trim().isEmpty()
+                || !otpService.verifyOtp(cleanPhone, request.getOtp())) {
+            throw new IllegalArgumentException("Valid OTP is required for registration.");
+        }
+
+        if (request.getPassword() != null && !request.getPassword().trim().isEmpty()) {
+            String rawPassword = request.getPassword();
+            if (rawPassword.length() < 8 || rawPassword.length() > 128) {
+                throw new IllegalArgumentException("Password must be between 8 and 128 characters.");
             }
         }
 
         Customer customer = new Customer();
-        customer.setName(request.getName());
+        customer.setName(request.getName().trim());
         customer.setPhone(cleanPhone);
-        customer.setEmail(request.getEmail() != null ? request.getEmail().trim() : null);
+        customer.setEmail(request.getEmail() != null && !request.getEmail().trim().isEmpty()
+                ? request.getEmail().trim()
+                : null);
         customer.setAddress(request.getAddress());
         customer.setStatus("ACTIVE");
 
@@ -86,12 +93,19 @@ public class CustomerServiceImpl implements CustomerService {
         Customer customer = customerRepository.findByPhone(cleanPhone)
                 .orElseGet(() -> {
                     // Auto-register customer if login via OTP first time
+                    String suffix = cleanPhone.length() >= 4
+                            ? cleanPhone.substring(cleanPhone.length() - 4)
+                            : cleanPhone;
                     Customer newCustomer = new Customer();
-                    newCustomer.setName("Customer (" + cleanPhone.substring(6) + ")");
+                    newCustomer.setName("Customer (" + suffix + ")");
                     newCustomer.setPhone(cleanPhone);
                     newCustomer.setStatus("ACTIVE");
                     return customerRepository.save(newCustomer);
                 });
+
+        if ("INACTIVE".equalsIgnoreCase(customer.getStatus())) {
+            throw new IllegalArgumentException("Customer account is inactive.");
+        }
 
         String token = jwtService.generateToken(customer.getPhone(), "CUSTOMER");
         return mapToAuthResponse(customer, token);
@@ -104,6 +118,10 @@ public class CustomerServiceImpl implements CustomerService {
 
         Customer customer = customerRepository.findByEmailOrPhone(identifier, identifier)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer account not found with provided phone/email."));
+
+        if ("INACTIVE".equalsIgnoreCase(customer.getStatus())) {
+            throw new IllegalArgumentException("Customer account is inactive.");
+        }
 
         if (customer.getPassword() == null || customer.getPassword().isEmpty()) {
             throw new IllegalArgumentException("No password set for this account. Please login using Mobile OTP.");

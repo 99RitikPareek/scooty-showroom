@@ -20,6 +20,8 @@ public class ContactMessageRequest {
     @NotBlank(message = "Message is required")
     private String message;
 
+    private String status;
+
     public ContactMessageRequest() {
     }
 
@@ -61,5 +63,13 @@ public class ContactMessageRequest {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

@@ -7,24 +7,27 @@ import com.showroom.showroom_backend.entity.ServiceBooking;
 import com.showroom.showroom_backend.exception.ResourceNotFoundException;
 import com.showroom.showroom_backend.repository.ServiceBookingRepository;
 import com.showroom.showroom_backend.service.ServiceBookingService;
+import com.showroom.showroom_backend.service.NotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.stream.Collectors;
 
 @Service
 public class ServiceBookingServiceImpl implements ServiceBookingService {
 
     private final ServiceBookingRepository repository;
-    private final Random random = new Random();
+    private final NotificationService notificationService;
+    private final SecureRandom random = new SecureRandom();
 
-    public ServiceBookingServiceImpl(ServiceBookingRepository repository) {
+    public ServiceBookingServiceImpl(ServiceBookingRepository repository, NotificationService notificationService) {
         this.repository = repository;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -44,6 +47,13 @@ public class ServiceBookingServiceImpl implements ServiceBookingService {
         booking.setStatus("PENDING");
 
         ServiceBooking saved = repository.save(booking);
+
+        try {
+            notificationService.notifyAdminNewServiceBooking(saved);
+        } catch (Exception e) {
+            // Ignore notification error
+        }
+
         return mapToResponse(saved);
     }
 
@@ -124,6 +134,7 @@ public class ServiceBookingServiceImpl implements ServiceBookingService {
         ServiceBooking booking = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Service booking not found with id: " + id));
 
+        String oldStatus = booking.getStatus();
         booking.setStatus(request.getStatus().toUpperCase());
         if (request.getEstimatedCost() != null) {
             booking.setEstimatedCost(request.getEstimatedCost());
@@ -133,6 +144,15 @@ public class ServiceBookingServiceImpl implements ServiceBookingService {
         }
 
         ServiceBooking updated = repository.save(booking);
+
+        if (!updated.getStatus().equalsIgnoreCase(oldStatus)) {
+            try {
+                notificationService.notifyCustomerServiceBookingStatus(updated, oldStatus, updated.getStatus());
+            } catch (Exception e) {
+                // Ignore notification error
+            }
+        }
+
         return mapToResponse(updated);
     }
 

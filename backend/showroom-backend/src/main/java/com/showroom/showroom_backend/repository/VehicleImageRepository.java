@@ -8,4 +8,6 @@ import java.util.List;
 public interface VehicleImageRepository extends JpaRepository<VehicleImage, Long> {
 
     List<VehicleImage> findByVehicleIdOrderByDisplayOrderAsc(Long vehicleId);
+
+    List<VehicleImage> findByVehicleIdInOrderByDisplayOrderAsc(List<Long> vehicleIds);
 }

@@ -8,6 +8,7 @@ import com.showroom.showroom_backend.exception.ResourceNotFoundException;
 import com.showroom.showroom_backend.repository.TestRideRepository;
 import com.showroom.showroom_backend.repository.VehicleRepository;
 import com.showroom.showroom_backend.service.TestRideService;
+import com.showroom.showroom_backend.service.NotificationService;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,13 +22,16 @@ public class TestRideServiceImpl implements TestRideService {
 
     private final TestRideRepository testRideRepository;
     private final VehicleRepository vehicleRepository;
+    private final NotificationService notificationService;
 
     public TestRideServiceImpl(
             TestRideRepository testRideRepository,
-            VehicleRepository vehicleRepository) {
+            VehicleRepository vehicleRepository,
+            NotificationService notificationService) {
 
         this.testRideRepository = testRideRepository;
         this.vehicleRepository = vehicleRepository;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -54,10 +58,16 @@ public class TestRideServiceImpl implements TestRideService {
         // New test ride always starts as PENDING
         testRide.setStatus("PENDING");
 
-        TestRide savedTestRide =
-                testRideRepository.save(testRide);
+        TestRide savedTestRide = testRideRepository.save(testRide);
+        TestRideResponse response = mapToResponse(savedTestRide);
 
-        return mapToResponse(savedTestRide);
+        try {
+            notificationService.notifyAdminNewTestRide(savedTestRide);
+        } catch (Exception e) {
+            // Ignore notification failure
+        }
+
+        return response;
     }
 
     @Override
@@ -133,6 +143,7 @@ public class TestRideServiceImpl implements TestRideService {
                 )
         );
 
+        String oldStatus = testRide.getStatus();
         testRide.setVehicle(vehicle);
         testRide.setCustomerName(request.getCustomerName());
         testRide.setEmail(request.getEmail());
@@ -140,14 +151,23 @@ public class TestRideServiceImpl implements TestRideService {
         testRide.setPreferredDate(request.getPreferredDate());
         testRide.setPreferredTime(request.getPreferredTime());
         testRide.setMessage(request.getMessage());
-        if (request.getStatus() != null && !request.getStatus().isBlank()) {
-            testRide.setStatus(request.getStatus());
+        String newStatus = request.getStatus();
+        if (newStatus != null && !newStatus.isBlank()) {
+            testRide.setStatus(newStatus);
         }
 
-        TestRide updatedTestRide =
-                testRideRepository.save(testRide);
+        TestRide updatedTestRide = testRideRepository.save(testRide);
+        TestRideResponse response = mapToResponse(updatedTestRide);
 
-        return mapToResponse(updatedTestRide);
+        if (newStatus != null && !newStatus.equalsIgnoreCase(oldStatus)) {
+            try {
+                notificationService.notifyCustomerTestRideStatus(updatedTestRide, oldStatus, newStatus);
+            } catch (Exception e) {
+                // Ignore notification failure
+            }
+        }
+
+        return response;
     }
 
     @Override

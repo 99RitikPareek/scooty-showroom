@@ -45,6 +45,15 @@ public class ShowroomSetting {
     @Column(length = 500)
     private String youtubeUrl;
 
+    @Column(name = "email_alerts_enquiries")
+    private Boolean emailAlertsEnquiries = true;
+
+    @Column(name = "email_alerts_test_rides")
+    private Boolean emailAlertsTestRides = true;
+
+    @Column(name = "auto_approval_test_rides")
+    private Boolean autoApprovalTestRides = false;
+
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
@@ -155,6 +164,30 @@ public class ShowroomSetting {
 
     public void setYoutubeUrl(String youtubeUrl) {
         this.youtubeUrl = youtubeUrl;
+    }
+
+    public Boolean getEmailAlertsEnquiries() {
+        return emailAlertsEnquiries;
+    }
+
+    public void setEmailAlertsEnquiries(Boolean emailAlertsEnquiries) {
+        this.emailAlertsEnquiries = emailAlertsEnquiries;
+    }
+
+    public Boolean getEmailAlertsTestRides() {
+        return emailAlertsTestRides;
+    }
+
+    public void setEmailAlertsTestRides(Boolean emailAlertsTestRides) {
+        this.emailAlertsTestRides = emailAlertsTestRides;
+    }
+
+    public Boolean getAutoApprovalTestRides() {
+        return autoApprovalTestRides;
+    }
+
+    public void setAutoApprovalTestRides(Boolean autoApprovalTestRides) {
+        this.autoApprovalTestRides = autoApprovalTestRides;
     }
 
     public LocalDateTime getUpdatedAt() {

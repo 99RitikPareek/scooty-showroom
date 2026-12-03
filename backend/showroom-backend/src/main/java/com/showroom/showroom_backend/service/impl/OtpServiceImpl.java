@@ -8,16 +8,18 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Optional;
-import java.util.Random;
 
 @Service
 public class OtpServiceImpl implements OtpService {
 
     private static final Logger logger = LoggerFactory.getLogger(OtpServiceImpl.class);
     private final OtpTokenRepository otpTokenRepository;
-    private final Random random = new Random();
+    private final SecureRandom random = new SecureRandom();
 
     public OtpServiceImpl(OtpTokenRepository otpTokenRepository) {
         this.otpTokenRepository = otpTokenRepository;
@@ -25,11 +27,11 @@ public class OtpServiceImpl implements OtpService {
 
     @Override
     @Transactional
-    public String sendOtp(String phone) {
+    public void sendOtp(String phone) {
         String cleanPhone = phone.trim();
 
         // Generate 6-digit random OTP
-        String otp = String.format("%06d", random.nextInt(1000000));
+        String otp = String.format("%06d", random.nextInt(1_000_000));
 
         OtpToken otpToken = new OtpToken();
         otpToken.setPhone(cleanPhone);
@@ -39,17 +41,19 @@ public class OtpServiceImpl implements OtpService {
 
         otpTokenRepository.save(otpToken);
 
-        // TODO(security): Replace console SMS logger with actual SMS Gateway API (Fast2SMS / Twilio / MSG91)
-        logger.info("=================================================");
-        logger.info("SMS OTP for mobile [{}]: {}", cleanPhone, otp);
-        logger.info("=================================================");
-
-        return otp;
+        // TODO(security): Integrate actual SMS Gateway API (Fast2SMS / Twilio / MSG91) to send OTP
+        String maskedPhone = cleanPhone.length() >= 4
+                ? "******" + cleanPhone.substring(cleanPhone.length() - 4)
+                : "****";
+        logger.info("OTP generated for mobile [{}]", maskedPhone);
     }
 
     @Override
     @Transactional
     public boolean verifyOtp(String phone, String otp) {
+        if (phone == null || otp == null) {
+            return false;
+        }
         String cleanPhone = phone.trim();
         String cleanOtp = otp.trim();
 
@@ -61,11 +65,15 @@ public class OtpServiceImpl implements OtpService {
 
         OtpToken otpToken = optionalOtpToken.get();
 
-        if (otpToken.getExpiryTime().isBefore(LocalDateTime.now())) {
+        if (otpToken.isVerified() || otpToken.getExpiryTime().isBefore(LocalDateTime.now())) {
             return false;
         }
 
-        if (otpToken.getOtp().equals(cleanOtp)) {
+        boolean matches = MessageDigest.isEqual(
+                otpToken.getOtp().getBytes(StandardCharsets.UTF_8),
+                cleanOtp.getBytes(StandardCharsets.UTF_8)
+        );
+        if (matches) {
             otpToken.setVerified(true);
             otpTokenRepository.save(otpToken);
             return true;

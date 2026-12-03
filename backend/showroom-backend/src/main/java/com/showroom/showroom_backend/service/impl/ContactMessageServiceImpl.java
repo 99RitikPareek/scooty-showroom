@@ -103,6 +103,9 @@ public class ContactMessageServiceImpl
         message.setPhone(request.getPhone());
         message.setSubject(request.getSubject());
         message.setMessage(request.getMessage());
+        if (request.getStatus() != null && !request.getStatus().isBlank()) {
+            message.setStatus(request.getStatus().trim());
+        }
 
         ContactMessage updatedMessage =
                 contactMessageRepository.save(message);

@@ -6,13 +6,18 @@ import com.showroom.showroom_backend.dto.vehicle.VehiclePageResponse;
 import com.showroom.showroom_backend.dto.vehicle.VehicleRequest;
 import com.showroom.showroom_backend.dto.vehicle.VehicleResponse;
 import com.showroom.showroom_backend.entity.Brand;
+import com.showroom.showroom_backend.entity.Offer;
 import com.showroom.showroom_backend.entity.Vehicle;
 import com.showroom.showroom_backend.entity.VehicleImage;
 import com.showroom.showroom_backend.entity.VehicleType;
 import com.showroom.showroom_backend.exception.ResourceNotFoundException;
 import com.showroom.showroom_backend.repository.BrandRepository;
+import com.showroom.showroom_backend.repository.EnquiryRepository;
+import com.showroom.showroom_backend.repository.OfferRepository;
+import com.showroom.showroom_backend.repository.TestRideRepository;
 import com.showroom.showroom_backend.repository.VehicleImageRepository;
 import com.showroom.showroom_backend.repository.VehicleRepository;
+import com.showroom.showroom_backend.service.VehicleImageService;
 import com.showroom.showroom_backend.service.VehicleService;
 import com.showroom.showroom_backend.specification.VehicleSpecification;
 
@@ -24,8 +29,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -42,15 +50,27 @@ public class VehicleServiceImpl implements VehicleService {
     private final VehicleRepository vehicleRepository;
     private final BrandRepository brandRepository;
     private final VehicleImageRepository vehicleImageRepository;
+    private final VehicleImageService vehicleImageService;
+    private final OfferRepository offerRepository;
+    private final EnquiryRepository enquiryRepository;
+    private final TestRideRepository testRideRepository;
 
     public VehicleServiceImpl(
             VehicleRepository vehicleRepository,
             BrandRepository brandRepository,
-            VehicleImageRepository vehicleImageRepository) {
+            VehicleImageRepository vehicleImageRepository,
+            VehicleImageService vehicleImageService,
+            OfferRepository offerRepository,
+            EnquiryRepository enquiryRepository,
+            TestRideRepository testRideRepository) {
 
         this.vehicleRepository = vehicleRepository;
         this.brandRepository = brandRepository;
         this.vehicleImageRepository = vehicleImageRepository;
+        this.vehicleImageService = vehicleImageService;
+        this.offerRepository = offerRepository;
+        this.enquiryRepository = enquiryRepository;
+        this.testRideRepository = testRideRepository;
     }
 
     @Override
@@ -75,10 +95,7 @@ public class VehicleServiceImpl implements VehicleService {
     @Transactional(readOnly = true)
     public List<VehicleResponse> getAllVehicles() {
 
-        return vehicleRepository.findAll()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return mapToResponseList(vehicleRepository.findAll());
     }
 
     @Override
@@ -89,59 +106,10 @@ public class VehicleServiceImpl implements VehicleService {
             String sortBy,
             String sortDir) {
 
-        if (page < 0) {
-            throw new IllegalArgumentException(
-                    "Page number cannot be negative"
-            );
-        }
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir);
+        Page<Vehicle> vehiclePage = vehicleRepository.findAll(pageable);
 
-        if (size <= 0) {
-            throw new IllegalArgumentException(
-                    "Page size must be greater than 0"
-            );
-        }
-
-        if (size > 100) {
-            throw new IllegalArgumentException(
-                    "Page size cannot exceed 100"
-            );
-        }
-
-        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
-            throw new IllegalArgumentException(
-                    "Invalid sort field: " + sortBy
-            );
-        }
-
-        if (!sortDir.equalsIgnoreCase("asc")
-                && !sortDir.equalsIgnoreCase("desc")) {
-
-            throw new IllegalArgumentException(
-                    "Invalid sort direction: " + sortDir
-            );
-        }
-
-        Sort sort = sortDir.equalsIgnoreCase("desc")
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
-
-        Pageable pageable = PageRequest.of(page, size, sort);
-
-        Page<VehicleResponse> vehiclePage = vehicleRepository
-                .findAll(pageable)
-                .map(this::mapToResponse);
-
-        VehiclePageResponse response = new VehiclePageResponse();
-
-        response.setContent(vehiclePage.getContent());
-        response.setPage(vehiclePage.getNumber());
-        response.setSize(vehiclePage.getSize());
-        response.setTotalElements(vehiclePage.getTotalElements());
-        response.setTotalPages(vehiclePage.getTotalPages());
-        response.setFirst(vehiclePage.isFirst());
-        response.setLast(vehiclePage.isLast());
-
-        return response;
+        return mapToPageResponse(vehiclePage);
     }
 
     @Override
@@ -169,15 +137,14 @@ public class VehicleServiceImpl implements VehicleService {
 
         String searchKeyword = keyword.trim();
 
-        return vehicleRepository
-                .findByNameContainingIgnoreCaseOrModelContainingIgnoreCaseOrVariantContainingIgnoreCase(
-                        searchKeyword,
-                        searchKeyword,
-                        searchKeyword
-                )
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return mapToResponseList(
+                vehicleRepository
+                        .findByNameContainingIgnoreCaseOrModelContainingIgnoreCaseOrVariantContainingIgnoreCase(
+                                searchKeyword,
+                                searchKeyword,
+                                searchKeyword
+                        )
+        );
     }
 
     @Override
@@ -195,66 +162,18 @@ public class VehicleServiceImpl implements VehicleService {
             );
         }
 
-        if (page < 0) {
-            throw new IllegalArgumentException(
-                    "Page number cannot be negative"
-            );
-        }
-
-        if (size <= 0) {
-            throw new IllegalArgumentException(
-                    "Page size must be greater than 0"
-            );
-        }
-
-        if (size > 100) {
-            throw new IllegalArgumentException(
-                    "Page size cannot exceed 100"
-            );
-        }
-
-        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
-            throw new IllegalArgumentException(
-                    "Invalid sort field: " + sortBy
-            );
-        }
-
-        if (!sortDir.equalsIgnoreCase("asc")
-                && !sortDir.equalsIgnoreCase("desc")) {
-
-            throw new IllegalArgumentException(
-                    "Invalid sort direction: " + sortDir
-            );
-        }
-
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir);
         String searchKeyword = keyword.trim();
 
-        Sort sort = sortDir.equalsIgnoreCase("desc")
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
-
-        Pageable pageable = PageRequest.of(page, size, sort);
-
-        Page<VehicleResponse> vehiclePage = vehicleRepository
+        Page<Vehicle> vehiclePage = vehicleRepository
                 .findByNameContainingIgnoreCaseOrModelContainingIgnoreCaseOrVariantContainingIgnoreCase(
                         searchKeyword,
                         searchKeyword,
                         searchKeyword,
                         pageable
-                )
-                .map(this::mapToResponse);
+                );
 
-        VehiclePageResponse response = new VehiclePageResponse();
-
-        response.setContent(vehiclePage.getContent());
-        response.setPage(vehiclePage.getNumber());
-        response.setSize(vehiclePage.getSize());
-        response.setTotalElements(vehiclePage.getTotalElements());
-        response.setTotalPages(vehiclePage.getTotalPages());
-        response.setFirst(vehiclePage.isFirst());
-        response.setLast(vehiclePage.isLast());
-
-        return response;
+        return mapToPageResponse(vehiclePage);
     }
 
     @Override
@@ -262,111 +181,48 @@ public class VehicleServiceImpl implements VehicleService {
     public List<VehicleResponse> getVehiclesByType(
             VehicleType vehicleType) {
 
-        return vehicleRepository.findByVehicleType(vehicleType)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return mapToResponseList(vehicleRepository.findByVehicleType(vehicleType));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<VehicleResponse> getAvailableVehicles() {
 
-        return vehicleRepository.findByAvailableTrue()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return mapToResponseList(vehicleRepository.findByAvailableTrue());
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<VehicleResponse> getFeaturedVehicles() {
 
-        return vehicleRepository.findByFeaturedTrue()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return mapToResponseList(vehicleRepository.findByFeaturedTrue());
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<VehicleResponse> getVehiclesByBrand(Long brandId) {
 
-        return vehicleRepository.findByBrandId(brandId)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return mapToResponseList(vehicleRepository.findByBrandId(brandId));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<VehicleImageResponse> getVehicleImages(Long vehicleId) {
-
-        if (!vehicleRepository.existsById(vehicleId)) {
-            throw new ResourceNotFoundException(
-                    "Vehicle not found with id: " + vehicleId
-            );
-        }
-
-        return vehicleImageRepository
-                .findByVehicleIdOrderByDisplayOrderAsc(vehicleId)
-                .stream()
-                .map(this::mapImageToResponse)
-                .toList();
+        return vehicleImageService.getVehicleImages(vehicleId);
     }
 
     @Override
     public VehicleImageResponse addVehicleImage(
             Long vehicleId,
             VehicleImageRequest request) {
-
-        Vehicle vehicle = vehicleRepository.findById(vehicleId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Vehicle not found with id: " + vehicleId
-                        ));
-
-        VehicleImage image = new VehicleImage();
-
-        image.setVehicle(vehicle);
-        image.setImageUrl(request.getImageUrl());
-        image.setAltText(request.getAltText());
-        image.setDisplayOrder(
-                request.getDisplayOrder() != null
-                        ? request.getDisplayOrder()
-                        : 0
-        );
-
-        VehicleImage savedImage =
-                vehicleImageRepository.save(image);
-
-        return mapImageToResponse(savedImage);
+        return vehicleImageService.addImage(vehicleId, request);
     }
 
     @Override
     public void deleteVehicleImage(
             Long vehicleId,
             Long imageId) {
-
-        if (!vehicleRepository.existsById(vehicleId)) {
-            throw new ResourceNotFoundException(
-                    "Vehicle not found with id: " + vehicleId
-            );
-        }
-
-        VehicleImage image = vehicleImageRepository.findById(imageId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Vehicle image not found with id: " + imageId
-                        ));
-
-        if (!image.getVehicle().getId().equals(vehicleId)) {
-            throw new IllegalArgumentException(
-                    "Image does not belong to this vehicle"
-            );
-        }
-
-        vehicleImageRepository.delete(image);
+        vehicleImageService.deleteImage(vehicleId, imageId);
     }
 
     @Override
@@ -386,24 +242,6 @@ public class VehicleServiceImpl implements VehicleService {
             int size,
             String sortBy,
             String sortDir) {
-
-        if (page < 0) {
-            throw new IllegalArgumentException(
-                    "Page number cannot be negative"
-            );
-        }
-
-        if (size <= 0) {
-            throw new IllegalArgumentException(
-                    "Page size must be greater than 0"
-            );
-        }
-
-        if (size > 100) {
-            throw new IllegalArgumentException(
-                    "Page size cannot exceed 100"
-            );
-        }
 
         if (minPrice != null
                 && minPrice.compareTo(BigDecimal.ZERO) < 0) {
@@ -430,25 +268,7 @@ public class VehicleServiceImpl implements VehicleService {
             );
         }
 
-        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
-            throw new IllegalArgumentException(
-                    "Invalid sort field: " + sortBy
-            );
-        }
-
-        if (!sortDir.equalsIgnoreCase("asc")
-                && !sortDir.equalsIgnoreCase("desc")) {
-
-            throw new IllegalArgumentException(
-                    "Invalid sort direction: " + sortDir
-            );
-        }
-
-        Sort sort = sortDir.equalsIgnoreCase("desc")
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
-
-        Pageable pageable = PageRequest.of(page, size, sort);
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir);
 
         var specification = VehicleSpecification.filterVehicles(
                 keyword,
@@ -463,21 +283,10 @@ public class VehicleServiceImpl implements VehicleService {
                 model
         );
 
-        Page<VehicleResponse> vehiclePage = vehicleRepository
-                .findAll(specification, pageable)
-                .map(this::mapToResponse);
+        Page<Vehicle> vehiclePage = vehicleRepository
+                .findAll(specification, pageable);
 
-        VehiclePageResponse response = new VehiclePageResponse();
-
-        response.setContent(vehiclePage.getContent());
-        response.setPage(vehiclePage.getNumber());
-        response.setSize(vehiclePage.getSize());
-        response.setTotalElements(vehiclePage.getTotalElements());
-        response.setTotalPages(vehiclePage.getTotalPages());
-        response.setFirst(vehiclePage.isFirst());
-        response.setLast(vehiclePage.isLast());
-
-        return response;
+        return mapToPageResponse(vehiclePage);
     }
 
     @Override
@@ -513,7 +322,74 @@ public class VehicleServiceImpl implements VehicleService {
                                 "Vehicle not found with id: " + id
                         ));
 
+        if (!enquiryRepository.findByVehicleId(id).isEmpty()
+                || !testRideRepository.findByVehicleId(id).isEmpty()) {
+            throw new IllegalStateException(
+                    "Cannot delete vehicle with existing enquiries or test rides. Mark it unavailable instead."
+            );
+        }
+
+        List<Offer> offers = offerRepository.findByVehicleId(id);
+        if (!offers.isEmpty()) {
+            offerRepository.deleteAll(offers);
+        }
+
+        List<VehicleImage> images = vehicleImageRepository.findByVehicleIdOrderByDisplayOrderAsc(id);
+        for (VehicleImage image : images) {
+            vehicleImageService.deleteImage(id, image.getId());
+        }
+
         vehicleRepository.delete(vehicle);
+    }
+
+    private Pageable buildPageable(int page, int size, String sortBy, String sortDir) {
+        if (page < 0) {
+            throw new IllegalArgumentException("Page number cannot be negative");
+        }
+        if (size <= 0) {
+            throw new IllegalArgumentException("Page size must be greater than 0");
+        }
+        if (size > 100) {
+            throw new IllegalArgumentException("Page size cannot exceed 100");
+        }
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new IllegalArgumentException("Invalid sort field: " + sortBy);
+        }
+        if (!sortDir.equalsIgnoreCase("asc") && !sortDir.equalsIgnoreCase("desc")) {
+            throw new IllegalArgumentException("Invalid sort direction: " + sortDir);
+        }
+
+        Sort sort = sortDir.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+        return PageRequest.of(page, size, sort);
+    }
+
+    private VehiclePageResponse mapToPageResponse(Page<Vehicle> vehiclePage) {
+        VehiclePageResponse response = new VehiclePageResponse();
+        response.setContent(mapToResponseList(vehiclePage.getContent()));
+        response.setPage(vehiclePage.getNumber());
+        response.setSize(vehiclePage.getSize());
+        response.setTotalElements(vehiclePage.getTotalElements());
+        response.setTotalPages(vehiclePage.getTotalPages());
+        response.setFirst(vehiclePage.isFirst());
+        response.setLast(vehiclePage.isLast());
+        return response;
+    }
+
+    private List<VehicleResponse> mapToResponseList(List<Vehicle> vehicles) {
+        if (vehicles.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Long> vehicleIds = vehicles.stream().map(Vehicle::getId).toList();
+        Map<Long, List<VehicleImage>> imagesByVehicle = vehicleImageRepository
+                .findByVehicleIdInOrderByDisplayOrderAsc(vehicleIds)
+                .stream()
+                .collect(Collectors.groupingBy(img -> img.getVehicle().getId()));
+
+        return vehicles.stream()
+                .map(v -> mapToResponse(v, imagesByVehicle.getOrDefault(v.getId(), Collections.emptyList())))
+                .toList();
     }
 
     private void mapRequestToEntity(
@@ -572,6 +448,12 @@ public class VehicleServiceImpl implements VehicleService {
     }
 
     private VehicleResponse mapToResponse(Vehicle vehicle) {
+        List<VehicleImage> imageEntities = vehicleImageRepository
+                .findByVehicleIdOrderByDisplayOrderAsc(vehicle.getId());
+        return mapToResponse(vehicle, imageEntities);
+    }
+
+    private VehicleResponse mapToResponse(Vehicle vehicle, List<VehicleImage> imageEntities) {
 
         VehicleResponse response = new VehicleResponse();
 
@@ -619,9 +501,6 @@ public class VehicleServiceImpl implements VehicleService {
         response.setCondition(vehicle.getCondition());
         response.setRegistrationNumber(vehicle.getRegistrationNumber());
         response.setInsuranceValidUntil(vehicle.getInsuranceValidUntil());
-
-        List<VehicleImage> imageEntities = vehicleImageRepository
-                .findByVehicleIdOrderByDisplayOrderAsc(vehicle.getId());
 
         List<VehicleImageResponse> imageResponses = imageEntities.stream()
                 .map(this::mapImageToResponse)

@@ -3,6 +3,7 @@ package com.showroom.showroom_backend.specification;
 import com.showroom.showroom_backend.entity.Vehicle;
 import com.showroom.showroom_backend.entity.VehicleType;
 
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 
 import org.springframework.data.jpa.domain.Specification;
@@ -145,35 +146,68 @@ public class VehicleSpecification {
             }
 
             
-            // Category filter
+            // Category filter (matches VehicleServiceImpl smart category fallback)
             if (category != null && !category.trim().isEmpty()) {
                 String catUpper = category.trim().toUpperCase();
+                Expression<String> storedCategory = criteriaBuilder.upper(
+                        criteriaBuilder.trim(criteriaBuilder.coalesce(root.get("category"), ""))
+                );
+                Predicate isBlankCategory = criteriaBuilder.equal(storedCategory, "");
+
+                Expression<String> fuelUpper = criteriaBuilder.upper(
+                        criteriaBuilder.coalesce(root.get("fuelType"), "")
+                );
+                Expression<String> nameUpper = criteriaBuilder.upper(
+                        criteriaBuilder.coalesce(root.get("name"), "")
+                );
+
+                Predicate isEvHeuristic = criteriaBuilder.or(
+                        criteriaBuilder.like(fuelUpper, "%ELECTRIC%"),
+                        criteriaBuilder.like(fuelUpper, "%EV%"),
+                        criteriaBuilder.like(nameUpper, "%EV%"),
+                        criteriaBuilder.like(nameUpper, "%ELECTRIC%")
+                );
+
+                Predicate isBikeHeuristic = criteriaBuilder.or(
+                        criteriaBuilder.like(nameUpper, "%GIXXER%"),
+                        criteriaBuilder.like(nameUpper, "%STROM%"),
+                        criteriaBuilder.like(nameUpper, "%HAYABUSA%"),
+                        criteriaBuilder.like(nameUpper, "%KATANA%"),
+                        criteriaBuilder.like(nameUpper, "%INTRUDER%"),
+                        criteriaBuilder.like(nameUpper, "%BIKE%")
+                );
+
                 if ("ELECTRIC".equals(catUpper) || "EV".equals(catUpper)) {
-                    Predicate catMatch = criteriaBuilder.equal(criteriaBuilder.upper(root.get("category")), "ELECTRIC");
-                    Predicate fuelMatch = criteriaBuilder.like(criteriaBuilder.upper(root.get("fuelType")), "%ELECTRIC%");
-                    Predicate evMatch = criteriaBuilder.like(criteriaBuilder.upper(root.get("fuelType")), "%EV%");
-                    predicates.add(criteriaBuilder.or(catMatch, fuelMatch, evMatch));
+                    Predicate explicitEv = criteriaBuilder.or(
+                            criteriaBuilder.equal(storedCategory, "ELECTRIC"),
+                            criteriaBuilder.equal(storedCategory, "EV")
+                    );
+                    predicates.add(criteriaBuilder.or(explicitEv, criteriaBuilder.and(isBlankCategory, isEvHeuristic)));
                 } else if ("BIKE".equals(catUpper)) {
-                    Predicate catMatch = criteriaBuilder.equal(criteriaBuilder.upper(root.get("category")), "BIKE");
-                    Predicate gixxer = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%GIXXER%");
-                    Predicate strom = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%STROM%");
-                    Predicate hayabusa = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%HAYABUSA%");
-                    Predicate katana = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%KATANA%");
-                    Predicate intruder = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%INTRUDER%");
-                    predicates.add(criteriaBuilder.or(catMatch, gixxer, strom, hayabusa, katana, intruder));
+                    Predicate explicitBike = criteriaBuilder.equal(storedCategory, "BIKE");
+                    predicates.add(criteriaBuilder.or(
+                            explicitBike,
+                            criteriaBuilder.and(
+                                    isBlankCategory,
+                                    criteriaBuilder.not(isEvHeuristic),
+                                    isBikeHeuristic
+                            )
+                    ));
                 } else if ("SCOOTER".equals(catUpper) || "SCOOTY".equals(catUpper)) {
-                    Predicate catMatch = criteriaBuilder.equal(criteriaBuilder.upper(root.get("category")), "SCOOTER");
-                    Predicate gixxer = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%GIXXER%");
-                    Predicate strom = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%STROM%");
-                    Predicate hayabusa = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%HAYABUSA%");
-                    Predicate katana = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%KATANA%");
-                    Predicate intruder = criteriaBuilder.like(criteriaBuilder.upper(root.get("name")), "%INTRUDER%");
-                    Predicate fuelEv = criteriaBuilder.like(criteriaBuilder.upper(root.get("fuelType")), "%ELECTRIC%");
-                    
-                    Predicate notBikeOrEv = criteriaBuilder.not(criteriaBuilder.or(gixxer, strom, hayabusa, katana, intruder, fuelEv));
-                    predicates.add(criteriaBuilder.or(catMatch, notBikeOrEv));
+                    Predicate explicitScooter = criteriaBuilder.or(
+                            criteriaBuilder.equal(storedCategory, "SCOOTER"),
+                            criteriaBuilder.equal(storedCategory, "SCOOTY")
+                    );
+                    predicates.add(criteriaBuilder.or(
+                            explicitScooter,
+                            criteriaBuilder.and(
+                                    isBlankCategory,
+                                    criteriaBuilder.not(isEvHeuristic),
+                                    criteriaBuilder.not(isBikeHeuristic)
+                            )
+                    ));
                 } else {
-                    predicates.add(criteriaBuilder.equal(criteriaBuilder.upper(root.get("category")), catUpper));
+                    predicates.add(criteriaBuilder.equal(storedCategory, catUpper));
                 }
             }
 

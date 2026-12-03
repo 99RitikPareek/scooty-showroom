@@ -29,7 +29,7 @@ public class Vehicle {
     @Column(name = "vehicle_type", nullable = false, length = 20)
     private VehicleType vehicleType;
 
-    @Column(length = 30)
+    @Column(length = 100)
     private String category;
 
     @Column(name = "features_json", columnDefinition = "LONGTEXT")
@@ -47,13 +47,13 @@ public class Vehicle {
     @Column(precision = 6, scale = 2)
     private java.math.BigDecimal mileage;
 
-    @Column(name = "fuel_type", length = 50)
+    @Column(name = "fuel_type", length = 100)
     private String fuelType;
 
     @Column(length = 500)
     private String transmission;
 
-    @Column(length = 50)
+    @Column(length = 500)
     private String color;
 
     @Column(columnDefinition = "TEXT")

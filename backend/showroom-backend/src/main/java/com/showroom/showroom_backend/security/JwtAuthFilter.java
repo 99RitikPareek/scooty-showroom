@@ -83,7 +83,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
 
         } catch (Exception e) {
-            logger.error("Cannot set user authentication: {}", e);
+            logger.warn("Cannot set user authentication: " + e.getMessage());
         }
 
         filterChain.doFilter(request, response);

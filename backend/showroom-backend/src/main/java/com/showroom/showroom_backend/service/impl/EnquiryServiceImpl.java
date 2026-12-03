@@ -8,6 +8,7 @@ import com.showroom.showroom_backend.exception.ResourceNotFoundException;
 import com.showroom.showroom_backend.repository.EnquiryRepository;
 import com.showroom.showroom_backend.repository.VehicleRepository;
 import com.showroom.showroom_backend.service.EnquiryService;
+import com.showroom.showroom_backend.service.NotificationService;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,13 +22,16 @@ public class EnquiryServiceImpl implements EnquiryService {
 
     private final EnquiryRepository enquiryRepository;
     private final VehicleRepository vehicleRepository;
+    private final NotificationService notificationService;
 
     public EnquiryServiceImpl(
             EnquiryRepository enquiryRepository,
-            VehicleRepository vehicleRepository) {
+            VehicleRepository vehicleRepository,
+            NotificationService notificationService) {
 
         this.enquiryRepository = enquiryRepository;
         this.vehicleRepository = vehicleRepository;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -53,8 +57,15 @@ public class EnquiryServiceImpl implements EnquiryService {
         enquiry.setStatus("NEW");
 
         Enquiry savedEnquiry = enquiryRepository.save(enquiry);
+        EnquiryResponse response = mapToResponse(savedEnquiry);
 
-        return mapToResponse(savedEnquiry);
+        try {
+            notificationService.notifyAdminNewEnquiry(savedEnquiry);
+        } catch (Exception e) {
+            // Ignore notification failure so DB transaction succeeds
+        }
+
+        return response;
     }
 
     @Override
@@ -130,19 +141,29 @@ public class EnquiryServiceImpl implements EnquiryService {
                 )
         );
 
+        String oldStatus = enquiry.getStatus();
         enquiry.setVehicle(vehicle);
         enquiry.setCustomerName(request.getCustomerName());
         enquiry.setEmail(request.getEmail());
         enquiry.setPhone(request.getPhone());
         enquiry.setMessage(request.getMessage());
-        if (request.getStatus() != null && !request.getStatus().isBlank()) {
-            enquiry.setStatus(request.getStatus());
+        String newStatus = request.getStatus();
+        if (newStatus != null && !newStatus.isBlank()) {
+            enquiry.setStatus(newStatus);
         }
 
-        Enquiry updatedEnquiry =
-                enquiryRepository.save(enquiry);
+        Enquiry updatedEnquiry = enquiryRepository.save(enquiry);
+        EnquiryResponse response = mapToResponse(updatedEnquiry);
 
-        return mapToResponse(updatedEnquiry);
+        if (newStatus != null && !newStatus.equalsIgnoreCase(oldStatus)) {
+            try {
+                notificationService.notifyCustomerEnquiryStatus(updatedEnquiry, oldStatus, newStatus);
+            } catch (Exception e) {
+                // Ignore notification failure
+            }
+        }
+
+        return response;
     }
 
     @Override
