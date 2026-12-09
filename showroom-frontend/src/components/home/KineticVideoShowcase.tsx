@@ -1,6 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, Volume2, VolumeX, Zap, ExternalLink } from "lucide-react";
+import {
+  ArrowRight,
+  BadgePercent,
+  CalendarDays,
+  ExternalLink,
+  MessageSquare,
+  ShieldCheck,
+  Volume2,
+  VolumeX,
+  Wrench,
+  Zap,
+} from "lucide-react";
 
 const KINETIC_YT_VIDEO_ID = "XUMjOkGF5GM";
 const CLIP_START_SECONDS = 30;
@@ -41,6 +52,10 @@ declare global {
   }
 }
 
+/**
+ * Unified split-screen hero banner displaying Suzuki (left) and
+ * Kinetic EV embedded 30s-60s loop (right) simultaneously.
+ */
 const KineticVideoShowcase = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
@@ -167,48 +182,98 @@ const KineticVideoShowcase = () => {
   };
 
   return (
-    <section id="kinetic-ev-showcase" className="hero-section kinetic-video-section">
-      <div
-        ref={containerRef}
-        className={`kinetic-yt-bg-wrap ${playerReady ? "is-ready" : ""}`}
-        aria-hidden="true"
-      />
+    <section className="hero-section hero-split">
+      {/* Dual Split Video Background */}
+      <div className="hero-split-bg" aria-hidden="true">
+        <div className="hero-split-pane suzuki-pane">
+          <video
+            className="hero-split-video"
+            autoPlay
+            loop
+            muted
+            playsInline
+            poster="/src/assets/hero.png"
+          >
+            <source src="/videos/suzuki-scooter.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
 
-      <div className="kinetic-video-overlay" />
+        <div className="hero-split-pane kinetic-pane">
+          <div
+            ref={containerRef}
+            className={`kinetic-yt-bg-wrap ${playerReady ? "is-ready" : ""}`}
+          />
+        </div>
+      </div>
+
+      <div className="hero-split-overlay" />
 
       <div className="container">
-        <div className="hero-content">
+        <div className="hero-content hero-split-content">
           <div className="hero-text">
-            <div className="hero-badge kinetic-hero-badge">
-              <Zap size={15} />
-              <span>KINETIC WATTS &amp; VOLTS LTD. • NOW IN GUNA</span>
+            <div className="hero-badge">
+              <ShieldCheck size={15} />
+              <span>SHRI HARI SUZUKI × KINETIC EV • GUNA SHOWROOM</span>
             </div>
 
             <h1>
-              Electrify Every Ride <br />
-              <span className="kinetic-green-title">Kinetic EV Era</span>
+              Ride Your <br />
+              <span className="hero-blue-title">Suzuki &amp; Kinetic EV</span>
             </h1>
 
             <p>
-              Carrying forward Kinetic India&apos;s 50-year legacy into smart electric mobility —
-              powered by AIS-156 certified Range-X LFP batteries, regenerative tech, and Made-in-India reliability.
+              Experience Suzuki Access 125, Burgman Street, Avenis, Gixxer &amp; e-Access
+              alongside Kinetic Watts &amp; Volts smart electric scooters powered by Range-X LFP batteries.
             </p>
 
             <div className="hero-actions">
-              <Link to="/vehicles?category=ELECTRIC&keyword=Kinetic" className="btn kinetic-btn-primary">
-                Explore Kinetic EV
+              <Link to="/vehicles" className="btn btn-primary">
+                Explore Suzuki
                 <ArrowRight size={18} />
+              </Link>
+
+              <Link
+                to="/vehicles?category=ELECTRIC&keyword=Kinetic"
+                className="btn kinetic-btn-primary"
+              >
+                <Zap size={18} />
+                Explore Kinetic EV
               </Link>
 
               <Link to="/test-ride" className="btn btn-outline-light">
                 <CalendarDays size={18} />
-                Book EV Test Ride
+                Book Test Ride
               </Link>
+            </div>
+
+            {/* Floating Quick Action Strip */}
+            <div className="hero-quick-strip">
+              <Link to="/service" className="quick-chip">
+                <Wrench size={15} color="#38bdf8" />
+                <span>Book Service</span>
+              </Link>
+
+              <Link to="/offers" className="quick-chip">
+                <BadgePercent size={15} color="#38bdf8" />
+                <span>Latest Offers</span>
+              </Link>
+
+              <a
+                href="https://wa.me/919425131697?text=Hello%20Shri%20Hari%20Suzuki%20Guna,%20I%20want%20information%20about%20your%20vehicles."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="quick-chip wa-chip"
+              >
+                <MessageSquare size={15} color="#25d366" />
+                <span>WhatsApp Chat</span>
+              </a>
             </div>
           </div>
         </div>
       </div>
 
+      {/* Bottom Right Kinetic Film Controls */}
       <div className="kinetic-video-controls">
         <button
           type="button"
@@ -218,7 +283,7 @@ const KineticVideoShowcase = () => {
           title={isMuted ? "Unmute Kinetic EV Film" : "Mute Kinetic EV Film"}
         >
           {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-          <span>{isMuted ? "Unmute Video" : "Mute Video"}</span>
+          <span>{isMuted ? "Unmute Kinetic" : "Mute Kinetic"}</span>
         </button>
 
         <a
@@ -228,7 +293,7 @@ const KineticVideoShowcase = () => {
           className="kinetic-ctrl-btn"
         >
           <ExternalLink size={14} />
-          <span>Watch on YouTube</span>
+          <span>Watch Ad</span>
         </a>
       </div>
     </section>

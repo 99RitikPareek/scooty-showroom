@@ -20,7 +20,6 @@ import {
   Award,
   CheckCircle2,
   Sparkles,
-  Zap,
 } from "lucide-react";
 
 import VehicleCard from "../../components/vehicle/VehicleCard";
@@ -84,93 +83,9 @@ const HomePage = () => {
     <main className="home-page">
 
       {/* =========================================================
-          HERO SECTION WITH VIDEO BACKGROUND & GLASSMORPHISM
+          UNIFIED SPLIT HERO: SUZUKI + KINETIC EV DUAL VIDEOS
          ========================================================= */}
-      <section className="hero-section">
-        <video
-          className="hero-video"
-          autoPlay
-          loop
-          muted
-          playsInline
-          poster="/src/assets/hero.png"
-        >
-          <source src="/videos/suzuki-scooter.mp4" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
-
-        <div className="hero-video-overlay" />
-
-        <div className="container">
-          <div className="hero-content">
-            <div className="hero-text">
-              <div className="hero-badge">
-                <ShieldCheck size={15} />
-                <span>SHRI HARI SUZUKI • AUTHORISED DEALERSHIP</span>
-              </div>
-
-              <h1>
-                Ride Your <br />
-                <span className="hero-blue-title">Suzuki Dreams</span>
-              </h1>
-
-              <p>
-                Experience the perfect blend of performance, luxury & fuel efficiency.
-                Explore Suzuki Access 125, Burgman Street, Avenis, Gixxer 150 & e-Access EV at Gunas leading Suzuki showroom.
-              </p>
-
-              <div className="hero-actions">
-                <Link to="/vehicles" className="btn btn-primary">
-                  Explore Showroom
-                  <ArrowRight size={18} />
-                </Link>
-
-                <Link to="/test-ride" className="btn btn-outline-light">
-                  <CalendarDays size={18} />
-                  Book Test Ride
-                </Link>
-              </div>
-
-              {/* Floating Quick Action Strip */}
-              <div className="hero-quick-strip">
-                <Link to="/service" className="quick-chip">
-                  <Wrench size={15} color="#38bdf8" />
-                  <span>Book Service</span>
-                </Link>
-
-                <Link to="/offers" className="quick-chip">
-                  <BadgePercent size={15} color="#38bdf8" />
-                  <span>Latest Offers</span>
-                </Link>
-
-                <a
-                  href="https://wa.me/919425131697?text=Hello%20Shri%20Hari%20Suzuki%20Guna,%20I%20want%20information%20about%20your%20vehicles."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="quick-chip wa-chip"
-                >
-                  <MessageSquare size={15} color="#25d366" />
-                  <span>WhatsApp Chat</span>
-                </a>
-
-                <a
-                  href="#kinetic-ev-showcase"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document
-                      .getElementById("kinetic-ev-showcase")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="quick-chip kinetic-chip"
-                >
-                  <Zap size={15} color="#34d399" />
-                  <span>Kinetic EV Film</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <KineticVideoShowcase />
 
       {/* =========================================================
           TRUST STATS COUNTER STRIP
@@ -220,11 +135,6 @@ const HomePage = () => {
           </div>
         </div>
       </section>
-
-      {/* =========================================================
-          KINETIC WATTS & VOLTS EV EMBEDDED VIDEO SHOWCASE
-         ========================================================= */}
-      <KineticVideoShowcase />
 
       {/* =========================================================
           EXPLORE OUR RANGE (NEW & PRE-OWNED CARDS)
