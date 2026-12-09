@@ -11648,7 +11648,7 @@ select {
 }
 
 .kinetic-video-section {
-  background: #041d17 url("/banners/ev-banner.jpg") center/cover no-repeat;
+  background: #041d17 url("/banners/kinetic-ev-banner.jpg") center/cover no-repeat;
   border-top: 1px solid rgba(52, 211, 153, 0.25);
   border-bottom: 1px solid rgba(52, 211, 153, 0.2);
 }

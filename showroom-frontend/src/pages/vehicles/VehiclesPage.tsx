@@ -249,10 +249,14 @@ const VehiclesPage = () => {
       {/* PAGE HERO BANNER */}
       {(() => {
         const m = (modelFilter || "").toLowerCase();
+        const kw = (search || "").toLowerCase();
         let bannerImage = "";
         let bannerAlt = "";
 
-        if (category === "ELECTRIC" || m.includes("ev") || m.includes("electric") || m.includes("e-access") || m.includes("dx") || m.includes("luna")) {
+        if (kw.includes("kinetic") || m.includes("kinetic") || m.includes("dx") || m.includes("luna")) {
+          bannerImage = "/banners/kinetic-ev-banner.jpg";
+          bannerAlt = "The Legend of Kinetic DX - Kinetic Watts & Volts Electric Mobility";
+        } else if (category === "ELECTRIC" || m.includes("ev") || m.includes("electric") || m.includes("e-access")) {
           bannerImage = "/banners/ev-banner.jpg";
           bannerAlt = "Electric Vehicles (EV) - Clean Eco Electric Mobility";
         } else if (m.includes("access")) {

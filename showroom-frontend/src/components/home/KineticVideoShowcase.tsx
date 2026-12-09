@@ -195,7 +195,7 @@ const KineticVideoShowcase = () => {
             </p>
 
             <div className="hero-actions">
-              <Link to="/vehicles?keyword=Kinetic" className="btn kinetic-btn-primary">
+              <Link to="/vehicles?category=ELECTRIC&keyword=Kinetic" className="btn kinetic-btn-primary">
                 Explore Kinetic EV
                 <ArrowRight size={18} />
               </Link>
