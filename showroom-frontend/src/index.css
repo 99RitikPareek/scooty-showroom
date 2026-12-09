@@ -11642,23 +11642,24 @@ select {
    UNIFIED SPLIT-SCREEN DUAL HERO (SUZUKI + KINETIC EV)
    ========================================================= */
 
-.hero-split {
+.hero-split-section {
   background: #02102c;
+  width: 100%;
+  overflow: hidden;
 }
 
-.hero-split-bg {
-  position: absolute;
-  inset: 0;
+.hero-split-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  z-index: 1;
-  pointer-events: none;
+  width: 100%;
 }
 
 .hero-split-pane {
   position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 580px;
   width: 100%;
-  height: 100%;
   overflow: hidden;
 }
 
@@ -11668,8 +11669,7 @@ select {
 
 .hero-split-pane.kinetic-pane {
   background: #041d17 url("/banners/kinetic-ev-banner.jpg") center/cover no-repeat;
-  border-left: 1px solid rgba(52, 211, 153, 0.28);
-  box-shadow: inset 24px 0 42px rgba(2, 16, 44, 0.55);
+  border-left: 1px solid rgba(52, 211, 153, 0.3);
 }
 
 .hero-split-video {
@@ -11678,6 +11678,7 @@ select {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -11707,22 +11708,81 @@ select {
   pointer-events: none;
 }
 
-.hero-split-overlay {
+.hero-split-pane-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(2, 16, 44, 0.88) 0%,
-    rgba(2, 24, 62, 0.68) 42%,
-    rgba(4, 30, 34, 0.42) 68%,
-    rgba(0, 0, 0, 0.24) 100%
-  );
   z-index: 2;
   pointer-events: none;
 }
 
-.hero-split-content {
-  padding: 78px 0 92px;
+.hero-split-pane-overlay.suzuki-overlay {
+  background: linear-gradient(
+    115deg,
+    rgba(2, 16, 44, 0.88) 0%,
+    rgba(2, 28, 68, 0.68) 55%,
+    rgba(0, 24, 62, 0.42) 100%
+  );
+}
+
+.hero-split-pane-overlay.kinetic-overlay {
+  background: linear-gradient(
+    115deg,
+    rgba(3, 24, 20, 0.88) 0%,
+    rgba(6, 46, 36, 0.68) 55%,
+    rgba(3, 24, 20, 0.4) 100%
+  );
+}
+
+.hero-split-pane-inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 585px;
+  padding: 68px clamp(22px, 3.5vw, 48px);
+  color: #ffffff;
+}
+
+.suzuki-pane .hero-split-pane-inner {
+  margin-left: auto;
+}
+
+.kinetic-pane .hero-split-pane-inner {
+  margin-right: auto;
+}
+
+.hero-split-pane-inner h1,
+.hero-split-pane-inner h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(32px, 3.4vw, 52px);
+  line-height: 1.06;
+  letter-spacing: -1.5px;
+  font-weight: 800;
+}
+
+.hero-split-pane-inner h1 span,
+.hero-split-pane-inner h2 span {
+  display: block;
+}
+
+.hero-split-pane-inner > p {
+  max-width: 490px;
+  margin: 18px 0 24px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+.kinetic-hero-badge {
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #d1fae5 !important;
+  backdrop-filter: blur(8px);
+}
+
+.kinetic-green-title {
+  color: #34d399 !important;
+  text-shadow: 0 0 25px rgba(52, 211, 153, 0.4);
 }
 
 .kinetic-btn-primary {
@@ -11738,31 +11798,20 @@ select {
   color: #ffffff;
 }
 
-.kinetic-video-controls {
-  position: absolute;
-  right: 24px;
-  bottom: 18px;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 .kinetic-ctrl-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 13px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #f8fafc;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -11770,7 +11819,7 @@ select {
   background: rgba(16, 185, 129, 0.35);
   border-color: rgba(52, 211, 153, 0.65);
   color: #ffffff;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .kinetic-ctrl-btn:disabled {
@@ -11778,33 +11827,35 @@ select {
   cursor: default;
 }
 
-@media (max-width: 768px) {
-  .hero-split-bg {
+@media (max-width: 900px) {
+  .hero-split-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
+  }
+
+  .hero-split-pane {
+    min-height: 440px;
   }
 
   .hero-split-pane.kinetic-pane {
     border-left: none;
-    border-top: 1px solid rgba(52, 211, 153, 0.28);
-    box-shadow: inset 0 18px 32px rgba(2, 16, 44, 0.5);
+    border-top: 2px solid rgba(52, 211, 153, 0.35);
   }
 
-  .hero-split-overlay {
-    background: linear-gradient(
-      180deg,
-      rgba(2, 16, 44, 0.8) 0%,
-      rgba(2, 22, 48, 0.7) 50%,
-      rgba(4, 30, 26, 0.78) 100%
-    );
+  .suzuki-pane .hero-split-pane-inner,
+  .kinetic-pane .hero-split-pane-inner {
+    margin: 0;
+    max-width: 100%;
+    padding: 50px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-split-pane .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .hero-split-content {
-    padding: 54px 0 88px;
-  }
-
-  .kinetic-video-controls {
-    right: 14px;
-    bottom: 14px;
+  .hero-split-pane .hero-actions .btn {
+    width: 100%;
   }
 }

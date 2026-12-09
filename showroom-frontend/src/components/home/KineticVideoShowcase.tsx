@@ -53,8 +53,8 @@ declare global {
 }
 
 /**
- * Unified split-screen hero banner displaying Suzuki (left) and
- * Kinetic EV embedded 30s-60s loop (right) simultaneously.
+ * Unified split-screen hero displaying independent Suzuki (left) and
+ * Kinetic EV embedded 30s-60s loop (right) content over each brand's video.
  */
 const KineticVideoShowcase = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -182,9 +182,9 @@ const KineticVideoShowcase = () => {
   };
 
   return (
-    <section className="hero-section hero-split">
-      {/* Dual Split Video Background */}
-      <div className="hero-split-bg" aria-hidden="true">
+    <section className="hero-split-section">
+      <div className="hero-split-grid">
+        {/* LEFT PANE: SUZUKI */}
         <div className="hero-split-pane suzuki-pane">
           <video
             className="hero-split-video"
@@ -197,34 +197,23 @@ const KineticVideoShowcase = () => {
             <source src="/videos/suzuki-scooter.mp4" type="video/mp4" />
             Your browser does not support the video tag.
           </video>
-        </div>
 
-        <div className="hero-split-pane kinetic-pane">
-          <div
-            ref={containerRef}
-            className={`kinetic-yt-bg-wrap ${playerReady ? "is-ready" : ""}`}
-          />
-        </div>
-      </div>
+          <div className="hero-split-pane-overlay suzuki-overlay" />
 
-      <div className="hero-split-overlay" />
-
-      <div className="container">
-        <div className="hero-content hero-split-content">
-          <div className="hero-text">
+          <div className="hero-split-pane-inner">
             <div className="hero-badge">
               <ShieldCheck size={15} />
-              <span>SHRI HARI SUZUKI × KINETIC EV • GUNA SHOWROOM</span>
+              <span>SHRI HARI SUZUKI • AUTHORISED DEALERSHIP</span>
             </div>
 
             <h1>
               Ride Your <br />
-              <span className="hero-blue-title">Suzuki &amp; Kinetic EV</span>
+              <span className="hero-blue-title">Suzuki Dreams</span>
             </h1>
 
             <p>
-              Experience Suzuki Access 125, Burgman Street, Avenis, Gixxer &amp; e-Access
-              alongside Kinetic Watts &amp; Volts smart electric scooters powered by Range-X LFP batteries.
+              Experience performance, luxury &amp; efficiency with Access 125,
+              Burgman Street, Avenis, Gixxer &amp; e-Access EV in Guna.
             </p>
 
             <div className="hero-actions">
@@ -233,21 +222,12 @@ const KineticVideoShowcase = () => {
                 <ArrowRight size={18} />
               </Link>
 
-              <Link
-                to="/vehicles?category=ELECTRIC&keyword=Kinetic"
-                className="btn kinetic-btn-primary"
-              >
-                <Zap size={18} />
-                Explore Kinetic EV
-              </Link>
-
               <Link to="/test-ride" className="btn btn-outline-light">
                 <CalendarDays size={18} />
                 Book Test Ride
               </Link>
             </div>
 
-            {/* Floating Quick Action Strip */}
             <div className="hero-quick-strip">
               <Link to="/service" className="quick-chip">
                 <Wrench size={15} color="#38bdf8" />
@@ -271,30 +251,72 @@ const KineticVideoShowcase = () => {
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Bottom Right Kinetic Film Controls */}
-      <div className="kinetic-video-controls">
-        <button
-          type="button"
-          className="kinetic-ctrl-btn"
-          onClick={handleToggleMute}
-          disabled={!playerReady}
-          title={isMuted ? "Unmute Kinetic EV Film" : "Mute Kinetic EV Film"}
-        >
-          {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-          <span>{isMuted ? "Unmute Kinetic" : "Mute Kinetic"}</span>
-        </button>
+        {/* RIGHT PANE: KINETIC EV */}
+        <div className="hero-split-pane kinetic-pane">
+          <div
+            ref={containerRef}
+            className={`kinetic-yt-bg-wrap ${playerReady ? "is-ready" : ""}`}
+            aria-hidden="true"
+          />
 
-        <a
-          href={`https://youtu.be/${KINETIC_YT_VIDEO_ID}?t=${CLIP_START_SECONDS}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="kinetic-ctrl-btn"
-        >
-          <ExternalLink size={14} />
-          <span>Watch Ad</span>
-        </a>
+          <div className="hero-split-pane-overlay kinetic-overlay" />
+
+          <div className="hero-split-pane-inner">
+            <div className="hero-badge kinetic-hero-badge">
+              <Zap size={15} />
+              <span>KINETIC WATTS &amp; VOLTS LTD. • EV ERA</span>
+            </div>
+
+            <h2>
+              Electrify Your <br />
+              <span className="kinetic-green-title">Kinetic EV Ride</span>
+            </h2>
+
+            <p>
+              Carrying forward Kinetic India&apos;s 50-year legacy into smart electric
+              mobility powered by AIS-156 certified Range-X LFP batteries.
+            </p>
+
+            <div className="hero-actions">
+              <Link
+                to="/vehicles?category=ELECTRIC&keyword=Kinetic"
+                className="btn kinetic-btn-primary"
+              >
+                <Zap size={18} />
+                Explore Kinetic EV
+              </Link>
+
+              <Link to="/test-ride" className="btn btn-outline-light">
+                <CalendarDays size={18} />
+                Book EV Test Ride
+              </Link>
+            </div>
+
+            <div className="hero-quick-strip">
+              <button
+                type="button"
+                className="kinetic-ctrl-btn"
+                onClick={handleToggleMute}
+                disabled={!playerReady}
+                title={isMuted ? "Unmute Kinetic EV Film" : "Mute Kinetic EV Film"}
+              >
+                {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+                <span>{isMuted ? "Unmute Kinetic" : "Mute Kinetic"}</span>
+              </button>
+
+              <a
+                href={`https://youtu.be/${KINETIC_YT_VIDEO_ID}?t=${CLIP_START_SECONDS}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="kinetic-ctrl-btn"
+              >
+                <ExternalLink size={14} />
+                <span>Watch Full Ad</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
