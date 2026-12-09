@@ -20,9 +20,11 @@ import {
   Award,
   CheckCircle2,
   Sparkles,
+  Zap,
 } from "lucide-react";
 
 import VehicleCard from "../../components/vehicle/VehicleCard";
+import KineticVideoShowcase from "../../components/home/KineticVideoShowcase";
 import vehicleService from "../../services/vehicleService";
 import offerService from "../../services/offerService";
 
@@ -150,6 +152,20 @@ const HomePage = () => {
                   <MessageSquare size={15} color="#25d366" />
                   <span>WhatsApp Chat</span>
                 </a>
+
+                <a
+                  href="#kinetic-ev-showcase"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document
+                      .getElementById("kinetic-ev-showcase")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="quick-chip kinetic-chip"
+                >
+                  <Zap size={15} color="#34d399" />
+                  <span>Kinetic EV Film</span>
+                </a>
               </div>
             </div>
           </div>
@@ -204,6 +220,11 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+
+      {/* =========================================================
+          KINETIC WATTS & VOLTS EV EMBEDDED VIDEO SHOWCASE
+         ========================================================= */}
+      <KineticVideoShowcase />
 
       {/* =========================================================
           EXPLORE OUR RANGE (NEW & PRE-OWNED CARDS)

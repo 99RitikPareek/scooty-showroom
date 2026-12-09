@@ -11637,3 +11637,129 @@ select {
   transform: translateY(-2px) !important;
   box-shadow: 0 8px 22px rgba(230, 0, 18, 0.55) !important;
 }
+
+/* =========================================================
+   KINETIC EV EMBEDDED HERO VIDEO SHOWCASE
+   ========================================================= */
+
+.quick-chip.kinetic-chip:hover {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: rgba(52, 211, 153, 0.65);
+}
+
+.kinetic-video-section {
+  background: #041d17 url("/banners/ev-banner.jpg") center/cover no-repeat;
+  border-top: 1px solid rgba(52, 211, 153, 0.25);
+  border-bottom: 1px solid rgba(52, 211, 153, 0.2);
+}
+
+.kinetic-yt-bg-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.kinetic-yt-bg-wrap.is-ready {
+  opacity: 1;
+}
+
+.kinetic-yt-bg-wrap iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 1068px);
+  height: max(100%, 56.25vw);
+  transform: translate(-50%, -50%) scale(1.12);
+  border: 0;
+  pointer-events: none;
+}
+
+.kinetic-video-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(3, 22, 18, 0.9) 0%,
+    rgba(6, 46, 36, 0.72) 45%,
+    rgba(6, 46, 36, 0.35) 78%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+.kinetic-hero-badge {
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #d1fae5 !important;
+  backdrop-filter: blur(8px);
+}
+
+.kinetic-green-title {
+  color: #34d399 !important;
+  text-shadow: 0 0 25px rgba(52, 211, 153, 0.4);
+}
+
+.kinetic-btn-primary {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35);
+}
+
+.kinetic-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(16, 185, 129, 0.5);
+  color: #ffffff;
+}
+
+.kinetic-video-controls {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kinetic-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.kinetic-ctrl-btn:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.35);
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.kinetic-ctrl-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (max-width: 768px) {
+  .kinetic-video-controls {
+    right: 14px;
+    bottom: 14px;
+  }
+}
