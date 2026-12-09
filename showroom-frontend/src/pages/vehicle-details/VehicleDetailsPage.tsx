@@ -26,6 +26,8 @@ import VehicleSkeleton from "../../components/vehicle/VehicleSkeleton";
 import vehicleService from "../../services/vehicleService";
 import { getImageUrl } from "../../utils/imageUtils";
 import type { Vehicle } from "../../types/vehicle";
+import { generateVehicleBrochure } from "../../utils/brochureGenerator";
+import { ChevronDown, ChevronUp, Download } from "lucide-react";
 
 interface CustomFeatureItem {
   title: string;
@@ -35,6 +37,10 @@ interface CustomFeatureItem {
 
 const VehicleDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
 
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,6 +59,11 @@ const VehicleDetailsPage = () => {
 
   // Dynamic Color 360 State
   const [activeColorGroupName, setActiveColorGroupName] = useState<string | null>(null);
+  const [openCategoryMap, setOpenCategoryMap] = useState<Record<string, boolean>>({});
+
+  const toggleCategory = (cat: string) => {
+    setOpenCategoryMap(prev => ({ ...prev, [cat]: prev[cat] === false }));
+  };
 
   // Group images dynamically by Color Name
   interface ColorGroup {
@@ -62,51 +73,88 @@ const VehicleDetailsPage = () => {
   }
 
   const colorGroups: ColorGroup[] = [];
+  const adminColors = vehicle?.color
+    ? vehicle.color.split(",").map((c) => c.trim()).filter(Boolean)
+    : [];
 
   if (vehicle) {
-    // 1. Get official admin colors list
-    const adminColors = vehicle.color
-      ? vehicle.color.split(",").map((c) => c.trim()).filter(Boolean)
-      : [];
 
     const groupMap = new Map<string, NonNullable<Vehicle['images']>>();
     const allImages = vehicle.images || [];
+
+    const expandColorName = (s: string) => {
+      return s
+        .toLowerCase()
+        .replace(/\bmet\.?\b/gi, "metallic")
+        .replace(/\bmat\.?\b/gi, "matte")
+        .replace(/\bprl\.?\b/gi, "pearl")
+        .replace(/\bno\.?\s*2\b/gi, "no2")
+        .replace(/\bno\.?\s*1\b/gi, "no1");
+    };
+
+    const cleanStr = (s: string) => expandColorName(s).replace(/[^a-z0-9]/g, "");
+
+    const genericWords = new Set(["metallic", "matte", "solid", "pearl", "dual", "tone", "met", "mat", "prl", "no2", "no1", "no"]);
 
     // Initialize groupMap for each official color
     adminColors.forEach((ac) => {
       groupMap.set(ac, []);
     });
 
-    // 2. Map each image to an official color
+    // Map each image to an official color using normalized comparison & abbreviation expansion
     allImages.forEach((img) => {
       const alt = (img.altText || "").trim();
       let matchedColor: string | null = null;
 
+      let extractedColorName = alt;
       if (alt.includes("Color:")) {
         const parts = alt.split("|");
         const colorPart = parts.find((p) => p.includes("Color:"));
         if (colorPart) {
-          const rawColor = colorPart.replace("Color:", "").trim();
-          // Find matching admin color
-          matchedColor = adminColors.find(
-            (ac) => ac.toLowerCase() === rawColor.toLowerCase() || rawColor.toLowerCase().includes(ac.toLowerCase()) || ac.toLowerCase().includes(rawColor.toLowerCase())
-          ) || rawColor;
+          extractedColorName = colorPart.replace("Color:", "").trim();
         }
       }
 
-      // If altText did not use "Color:", try matching keywords against admin colors
-      if (!matchedColor && alt) {
-        const altLower = alt.toLowerCase();
-        matchedColor = adminColors.find((ac) => {
-          const acLower = ac.toLowerCase();
-          const words = acLower.split(" ").filter((w) => w.length > 3);
-          return words.some((w) => altLower.includes(w));
-        }) || null;
+      const cleanAlt = cleanStr(extractedColorName);
+
+      if (cleanAlt && adminColors.length > 0) {
+        // 1. Exact normalized match after abbreviation expansion
+        matchedColor = adminColors.find((ac) => cleanStr(ac) === cleanAlt) || null;
+
+        // 2. Substring match
+        if (!matchedColor) {
+          matchedColor = adminColors.find(
+            (ac) => cleanAlt.includes(cleanStr(ac)) || cleanStr(ac).includes(cleanAlt)
+          ) || null;
+        }
+
+        // 3. Strict distinctive keyword matching (all non-generic words must match)
+        if (!matchedColor) {
+          matchedColor = adminColors.find((ac) => {
+            const words = expandColorName(ac)
+              .split(/[\s./,\-+]+/)
+              .map((w) => w.replace(/[^a-z0-9]/g, ""))
+              .filter((w) => w.length >= 3 && !genericWords.has(w));
+            
+            return words.length > 0 && words.every((w) => cleanAlt.includes(w));
+          }) || null;
+        }
+
+        // 4. Loose distinctive keyword matching (at least one non-generic word matches)
+        if (!matchedColor) {
+          matchedColor = adminColors.find((ac) => {
+            const words = expandColorName(ac)
+              .split(/[\s./,\-+]+/)
+              .map((w) => w.replace(/[^a-z0-9]/g, ""))
+              .filter((w) => w.length >= 3 && !genericWords.has(w));
+            
+            return words.some((w) => cleanAlt.includes(w));
+          }) || null;
+        }
       }
 
-      // Fallback to first admin color or raw color
       if (!matchedColor) {
-        matchedColor = adminColors[0] || "Standard Variant";
+        matchedColor = adminColors[0] || extractedColorName || "Standard Variant";
       }
 
       if (!groupMap.has(matchedColor)) {
@@ -115,16 +163,18 @@ const VehicleDetailsPage = () => {
       groupMap.get(matchedColor)!.push(img);
     });
 
-    // If an official color group has no images mapped, attach fallback
+    // If an official color group has no images mapped, use primary image instead of dumping all images
     groupMap.forEach((imgs, cName) => {
       if (imgs.length === 0 && allImages.length > 0) {
-        // Try to filter allImages by color keyword
-        const cLower = cName.toLowerCase();
         const filtered = allImages.filter((img) => {
-          const aLower = (img.altText || "").toLowerCase();
-          return cLower.split(" ").some((w) => w.length > 3 && aLower.includes(w));
+          const cleanA = cleanStr(img.altText || "");
+          const words = expandColorName(cName)
+            .split(/[\s./,\-+]+/)
+            .map((w) => w.replace(/[^a-z0-9]/g, ""))
+            .filter((w) => w.length >= 3 && !genericWords.has(w));
+          return words.some((w) => cleanA.includes(w));
         });
-        groupMap.set(cName, filtered.length > 0 ? filtered : allImages);
+        groupMap.set(cName, filtered.length > 0 ? filtered : [allImages[0]]);
       }
     });
 
@@ -142,29 +192,49 @@ const VehicleDetailsPage = () => {
 
       let swatch = "#3b82f6";
       const lower = colorName.toLowerCase();
-      if (lower.includes("blue") && lower.includes("white") || (lower.includes("white") && lower.includes("stellar")) || lower.includes("glacier")) {
+      if (lower.includes("copper")) {
+        if (lower.includes("white")) {
+          swatch = "linear-gradient(135deg, #ffffff 50%, #ca6f3e 50%)";
+        } else if (lower.includes("black")) {
+          swatch = "linear-gradient(135deg, #111827 50%, #ca6f3e 50%)";
+        } else if (lower.includes("blue") || lower.includes("stellar")) {
+          swatch = "linear-gradient(135deg, #1e3a8a 50%, #ca6f3e 50%)";
+        } else if (lower.includes("silver") || lower.includes("platinum")) {
+          swatch = "linear-gradient(135deg, #9ca3af 50%, #ca6f3e 50%)";
+        } else if (lower.includes("bronze")) {
+          swatch = "linear-gradient(135deg, #6b3e1f 50%, #ca6f3e 50%)";
+        } else {
+          swatch = "#ca6f3e";
+        }
+      } else if (lower.includes("glacier") || (lower.includes("white") && lower.includes("oort"))) {
+        swatch = "linear-gradient(135deg, #ffffff 50%, #4b5563 50%)";
+      } else if (lower.includes("blue") && lower.includes("white")) {
         swatch = "linear-gradient(135deg, #ffffff 50%, #2563eb 50%)";
       } else if (lower.includes("red") && (lower.includes("gray") || lower.includes("grey"))) {
         swatch = "linear-gradient(135deg, #dc2626 50%, #4b5563 50%)";
+      } else if (lower.includes("shadow green") || lower.includes("mat shadow")) {
+        swatch = "#1e392a";
       } else if (lower.includes("orange")) {
-        swatch = lower.includes("black") ? "linear-gradient(135deg, #f97316 50%, #111827 50%)" : "#f97316";
+        swatch = lower.includes("black") ? "linear-gradient(135deg, #ea580c 50%, #111827 50%)" : "#ea580c";
       } else if (lower.includes("aqua") || (lower.includes("silver") && lower.includes("blue"))) {
         swatch = "linear-gradient(135deg, #06b6d4 50%, #9ca3af 50%)";
-      } else if (lower.includes("green") || lower.includes("ice")) {
-        swatch = "linear-gradient(135deg, #059669 50%, #6ee7b7 50%)";
+      } else if (lower.includes("ice green") || lower.includes("solid ice")) {
+        swatch = "#059669";
       } else if (lower.includes("beige")) {
         swatch = "#fef08a";
       } else if (lower.includes("bronze")) {
-        swatch = "linear-gradient(135deg, #92400e 50%, #78350f 50%)";
+        swatch = "#78350f";
       } else if (lower.includes("black")) {
-        swatch = "linear-gradient(135deg, #111827 50%, #374151 50%)";
-      } else if (lower.includes("blue") || lower.includes("triton") || lower.includes("stellar")) {
-        swatch = "#2563eb";
-      } else if (lower.includes("white") || lower.includes("mirage")) {
-        swatch = "#ffffff";
-      } else if (lower.includes("red") || lower.includes("mira")) {
+        swatch = "#111827";
+      } else if (lower.includes("red") || lower.includes("bordeaux")) {
         swatch = "#dc2626";
-      } else if (lower.includes("gray") || lower.includes("grey") || lower.includes("fibroin")) {
+      } else if (lower.includes("triton") || lower.includes("stellar") || lower.includes("blue")) {
+        swatch = "#2563eb";
+      } else if (lower.includes("white")) {
+        swatch = "#ffffff";
+      } else if (lower.includes("silver")) {
+        swatch = "#9ca3af";
+      } else if (lower.includes("grey") || lower.includes("gray")) {
         swatch = "#4b5563";
       }
 
@@ -478,34 +548,69 @@ const VehicleDetailsPage = () => {
 
               {/* DYNAMIC MULTI-COLOR 360 PALETTE SELECTOR */}
               {colorGroups.length > 0 && (
-                <div className="official-color-palette-card">
-                  <div className="color-palette-header">
-                    <Palette size={18} />
-                    <span>Official Suzuki Color Options</span>
+                <div className="official-color-palette-card" style={{ background: "#ffffff", padding: "16px 20px", borderRadius: "14px", border: "1px solid #e2e8f0", boxShadow: "0 2px 10px rgba(0,0,0,0.04)", marginBottom: "20px" }}>
+                  <div className="color-palette-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontWeight: 700, fontSize: "0.92rem", color: "#0f172a", marginBottom: "14px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <Palette size={18} color="#2563eb" />
+                      <span>Available {vehicle.brandName || "Showroom"} Colors ({colorGroups.length})</span>
+                    </div>
+                    <span style={{ fontSize: "0.78rem", color: "#64748b", fontWeight: 500 }}>Click color circle to change view</span>
                   </div>
                   
-                  <div className="color-swatches-grid">
+                  <div className="color-swatches-grid" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
                     {colorGroups.map((group) => {
                       const isCurrent = activeGroup?.colorName === group.colorName;
                       return (
                         <button
                           key={group.colorName}
                           type="button"
-                          className={`color-swatch-btn ${isCurrent ? 'active' : ''}`}
                           onClick={() => {
                             setActiveColorGroupName(group.colorName);
                             setCurrentAngleIndex(0);
                           }}
                           title={group.colorName}
+                          style={{
+                            width: "34px",
+                            height: "34px",
+                            borderRadius: "50%",
+                            padding: "2px",
+                            cursor: "pointer",
+                            background: "none",
+                            border: isCurrent ? "3px solid #2563eb" : "2px solid #cbd5e1",
+                            boxShadow: isCurrent ? "0 0 0 3px rgba(37, 99, 235, 0.25)" : "0 1px 3px rgba(0,0,0,0.1)",
+                            transform: isCurrent ? "scale(1.15)" : "scale(1)",
+                            transition: "all 0.15s ease",
+                          }}
                         >
-                          <span className="swatch-circle" style={{ background: group.swatch }} />
+                          <span
+                            style={{
+                              display: "block",
+                              width: "100%",
+                              height: "100%",
+                              borderRadius: "50%",
+                              background: group.swatch,
+                              border: "1px solid rgba(0,0,0,0.15)",
+                              boxShadow: "inset 0 1px 2px rgba(255,255,255,0.4)",
+                            }}
+                          />
                         </button>
                       );
                     })}
                   </div>
 
-                  <div className="active-color-name">
-                    {activeGroup?.colorName || vehicle.color || "Standard Variant"}
+                  {/* ACTIVE COLOR NAME DISPLAY BADGE */}
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "#eff6ff", color: "#1d4ed8", padding: "6px 14px", borderRadius: "20px", fontSize: "0.85rem", fontWeight: 700, border: "1px solid #bfdbfe" }}>
+                    <span
+                      style={{
+                        width: "12px",
+                        height: "12px",
+                        borderRadius: "50%",
+                        background: activeGroup?.swatch || "#2563eb",
+                        border: "1px solid rgba(0,0,0,0.2)",
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span>{activeGroup?.colorName || vehicle.color || "Standard Variant"}</span>
                   </div>
                 </div>
               )}
@@ -610,10 +715,15 @@ const VehicleDetailsPage = () => {
 
                 {vehicle.color && (
                   <div className="spec-item">
-                    <div className="color-dot" />
+                    <div className="color-dot" style={{ background: activeGroup?.swatch || "#2563eb" }} />
                     <div>
-                      <span>Color</span>
-                      <strong>{vehicle.color}</strong>
+                      <span>Selected Color</span>
+                      <strong style={{ fontSize: "0.9rem", color: "#0f172a" }}>{activeGroup?.colorName || adminColors[0] || vehicle.color}</strong>
+                      {adminColors.length > 1 && (
+                        <span style={{ fontSize: "0.75rem", color: "#2563eb", fontWeight: 600, display: "block", marginTop: "2px" }}>
+                          +{adminColors.length - 1} more showroom colors available
+                        </span>
+                      )}
                     </div>
                   </div>
                 )}
@@ -629,6 +739,27 @@ const VehicleDetailsPage = () => {
                   Book Free Test Ride
                 </Link>
 
+                <button
+                  type="button"
+                  onClick={() => generateVehicleBrochure(vehicle)}
+                  className="btn"
+                  style={{
+                    background: "#dc2626",
+                    color: "#ffffff",
+                    border: "none",
+                    fontWeight: 700,
+                    gap: "8px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                    padding: "12px 18px"
+                  }}
+                >
+                  <Download size={18} />
+                  Download Brochure (PDF)
+                </button>
+
                 <a
                   href={`https://wa.me/919425131697?text=${whatsappMessage}`}
                   target="_blank"
@@ -642,7 +773,7 @@ const VehicleDetailsPage = () => {
 
               <div className="showroom-assurance-box">
                 <ShieldCheck size={20} />
-                <span>100% Genuine Suzuki Warranty • Instant Spot Finance at Showroom</span>
+                <span>100% Genuine {vehicle.brandName || "Showroom"} Warranty • Instant Spot Finance at Showroom</span>
               </div>
 
             </div>
@@ -688,23 +819,23 @@ const VehicleDetailsPage = () => {
                       let iconColor = "#2563eb";
                       let bgGradient = "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)";
 
-                      if (text.includes("engine") || text.includes("sep") || text.includes("eass") || text.includes("power") || text.includes("performance")) {
+                      if (text.includes("engine") || text.includes("sep") || text.includes("eass") || text.includes("power") || text.includes("performance") || text.includes("motor") || text.includes("turbo")) {
                         IconComponent = Gauge;
                         iconColor = "#d97706";
                         bgGradient = "linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)";
-                      } else if (text.includes("console") || text.includes("bluetooth") || text.includes("navigation") || text.includes("tft") || text.includes("dashboard") || text.includes("connect")) {
+                      } else if (text.includes("console") || text.includes("bluetooth") || text.includes("navigation") || text.includes("tft") || text.includes("dashboard") || text.includes("connect") || text.includes("telekinetics") || text.includes("kiney")) {
                         IconComponent = Navigation;
                         iconColor = "#2563eb";
                         bgGradient = "linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)";
-                      } else if (text.includes("storage") || text.includes("boot") || text.includes("usb") || text.includes("glovebox") || text.includes("rack")) {
+                      } else if (text.includes("storage") || text.includes("boot") || text.includes("usb") || text.includes("glovebox") || text.includes("rack") || text.includes("37l")) {
                         IconComponent = Layers;
                         iconColor = "#059669";
                         bgGradient = "linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)";
-                      } else if (text.includes("abs") || text.includes("brake") || text.includes("lock") || text.includes("safety") || text.includes("stopping")) {
+                      } else if (text.includes("abs") || text.includes("brake") || text.includes("lock") || text.includes("safety") || text.includes("stopping") || text.includes("hill") || text.includes("key")) {
                         IconComponent = ShieldCheck;
                         iconColor = "#dc2626";
                         bgGradient = "linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)";
-                      } else if (text.includes("electric") || text.includes("ev") || text.includes("battery") || text.includes("charging") || text.includes("zero emission")) {
+                      } else if (text.includes("electric") || text.includes("ev") || text.includes("battery") || text.includes("charging") || text.includes("charge") || text.includes("lfp") || text.includes("regen") || text.includes("k-coast") || text.includes("zero emission")) {
                         IconComponent = Zap;
                         iconColor = "#16a34a";
                         bgGradient = "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)";
@@ -794,71 +925,162 @@ const VehicleDetailsPage = () => {
                   <div className="full-vehicle-description">
                     <h4>Description & Overview</h4>
                     <p>{vehicle.description}</p>
+
+                    <div style={{ marginTop: "20px", paddingTop: "16px", borderTop: "1px solid #e2e8f0" }}>
+                      <button
+                        type="button"
+                        onClick={() => generateVehicleBrochure(vehicle)}
+                        style={{
+                          background: "#dc2626",
+                          color: "#ffffff",
+                          border: "none",
+                          padding: "12px 24px",
+                          borderRadius: "8px",
+                          fontWeight: 700,
+                          fontSize: "0.92rem",
+                          cursor: "pointer",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "10px",
+                          boxShadow: "0 4px 12px rgba(220, 38, 38, 0.25)",
+                          transition: "all 0.2s ease"
+                        }}
+                      >
+                        <Download size={18} />
+                        Download Official Vehicle Brochure (PDF)
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
             )}
 
-            {/* TAB CONTENT: SPECS TABLE */}
+            {/* TAB CONTENT: SPECS CATEGORIZED ACCORDIONS */}
             {activeTab === "specs" && (
               <div className="tab-content-panel">
-                <h3>Technical Specifications</h3>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px", flexWrap: "wrap", gap: "12px" }}>
+                  <h3 style={{ margin: 0 }}>Technical Specifications</h3>
+                  <button
+                    type="button"
+                    onClick={() => generateVehicleBrochure(vehicle)}
+                    style={{ background: "#dc2626", color: "#ffffff", border: "none", padding: "10px 20px", borderRadius: "8px", fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: "8px" }}
+                  >
+                    <Download size={16} />
+                    Download Brochure (PDF)
+                  </button>
+                </div>
 
-                <table className="specs-detail-table">
-                  <tbody>
-                    <tr>
-                      <td>Model & Variant</td>
-                      <td><strong>{vehicle.name} {vehicle.variant || ''}</strong></td>
-                    </tr>
-                    <tr>
-                      <td>Vehicle Category</td>
-                      <td><strong>{vehicle.category || (isEV ? 'ELECTRIC' : isBike ? 'BIKE' : 'SCOOTER')}</strong></td>
-                    </tr>
-                    {vehicle.engineCc && (
-                      <tr>
-                        <td>Engine Displacement</td>
-                        <td><strong>{vehicle.engineCc} cc</strong></td>
-                      </tr>
-                    )}
-                    {vehicle.mileage && (
-                      <tr>
-                        <td>{isEV ? "Battery Range" : "Fuel Efficiency (Mileage)"}</td>
-                        <td><strong>{vehicle.mileage} {isEV ? "km / full charge" : "km/l"}</strong></td>
-                      </tr>
-                    )}
-                    {vehicle.fuelType && (
-                      <tr>
-                        <td>Fuel / Power Type</td>
-                        <td><strong>{vehicle.fuelType}</strong></td>
-                      </tr>
-                    )}
-                    {vehicle.transmission && (
-                      <tr>
-                        <td>Transmission Type</td>
-                        <td><strong>{vehicle.transmission}</strong></td>
-                      </tr>
-                    )}
-                    {vehicle.color && (
-                      <tr>
-                        <td>Available Color</td>
-                        <td><strong>{vehicle.color}</strong></td>
-                      </tr>
-                    )}
-                    <tr>
-                      <td>Condition</td>
-                      <td><strong>{vehicle.vehicleType === "NEW" ? "Brand New (Official Warranty)" : "Pre-Owned (Quality Checked)"}</strong></td>
-                    </tr>
-                    <tr>
-                      <td>Showroom Location</td>
-                      <td><strong>Shri Hari Suzuki, Guna Showroom</strong></td>
-                    </tr>
-                  </tbody>
-                </table>
+                {(() => {
+                  interface SpecItem {
+                    category?: string;
+                    label?: string;
+                    key?: string;
+                    value?: string;
+                  }
+
+                  const categoriesMap = new Map<string, Array<{ label: string; value: string }>>();
+
+                  if (vehicle.specificationsJson) {
+                    try {
+                      const p = JSON.parse(vehicle.specificationsJson);
+                      if (Array.isArray(p)) {
+                        p.forEach((item: SpecItem) => {
+                          const catName = (item.category || "GENERAL").toUpperCase();
+                          if (!categoriesMap.has(catName)) {
+                            categoriesMap.set(catName, []);
+                          }
+                          categoriesMap.get(catName)!.push({
+                            label: item.label || item.key || "Parameter",
+                            value: item.value || "-",
+                          });
+                        });
+                      } else if (typeof p === "object" && p !== null) {
+                        Object.keys(p).forEach((catKey) => {
+                          const catName = catKey.toUpperCase();
+                          const items = p[catKey];
+                          if (Array.isArray(items)) {
+                            if (!categoriesMap.has(catName)) {
+                              categoriesMap.set(catName, []);
+                            }
+                            items.forEach((it: any) => {
+                              categoriesMap.get(catName)!.push({
+                                label: it.key || it.label || "Parameter",
+                                value: it.value || "-",
+                              });
+                            });
+                          }
+                        });
+                      }
+                    } catch (e) {
+                      console.error("Failed to parse specificationsJson:", e);
+                    }
+                  }
+
+                  if (categoriesMap.size === 0) {
+                    if (isEV) {
+                      categoriesMap.set("POWERTRAIN & BATTERY", [
+                        { label: "Drivetrain", value: vehicle.fuelType || "Electric" },
+                        { label: "Transmission", value: vehicle.transmission || "Direct Drive" },
+                        { label: "Range / Efficiency", value: vehicle.mileage ? `${vehicle.mileage} km/charge` : "N/A" }
+                      ]);
+                      categoriesMap.set("BRAKES & TYRES", [
+                        { label: "Brake Type", value: "Disc Front / Drum Rear" },
+                        { label: "Tyres", value: "Tubeless Tires" }
+                      ]);
+                    } else {
+                      categoriesMap.set("ENGINE", [
+                        { label: "Displacement", value: vehicle.engineCc ? vehicle.engineCc + " cc" : "124 cc" },
+                        { label: "Fuel System", value: vehicle.fuelType || "Fuel Injection (FI)" },
+                        { label: "Efficiency / Mileage", value: vehicle.mileage ? vehicle.mileage + " km/l" : "52 km/l" }
+                      ]);
+                      categoriesMap.set("DIMENSIONS & WEIGHT", [
+                        { label: "Fuel Tank Capacity", value: "5.2 L" },
+                        { label: "Kerb Mass", value: "106 kg" }
+                      ]);
+                      categoriesMap.set("BRAKES & TYRES", [
+                        { label: "Brake Type", value: "Disc Front / Drum Rear" },
+                        { label: "Tyres", value: "Tubeless Tires" }
+                      ]);
+                    }
+                  }
+
+                  return (
+                    <div className="specs-accordion-container" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                      {Array.from(categoriesMap.entries()).map(([catName, items]) => {
+                        const isOpen = openCategoryMap[catName] !== false; // open by default
+                        return (
+                          <div key={catName} style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "12px", overflow: "hidden" }}>
+                            <div
+                              onClick={() => toggleCategory(catName)}
+                              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px", background: "#f8fafc", cursor: "pointer", userSelect: "none" }}
+                            >
+                              <h4 style={{ margin: 0, fontSize: "1rem", fontWeight: 800, color: "#0f172a", letterSpacing: "0.5px" }}>
+                                {catName}
+                              </h4>
+                              {isOpen ? <ChevronUp size={20} color="#64748b" /> : <ChevronDown size={20} color="#64748b" />}
+                            </div>
+
+                            {isOpen && (
+                              <table className="specs-detail-table" style={{ margin: 0, width: "100%" }}>
+                                <tbody>
+                                  {items.map((it, idx) => (
+                                    <tr key={idx}>
+                                      <td style={{ width: "40%", fontWeight: 600, color: "#64748b" }}>{it.label}</td>
+                                      <td style={{ fontWeight: 700, color: "#0f172a" }}>{it.value}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
               </div>
             )}
-
           </div>
-
         </div>
       </section>
 

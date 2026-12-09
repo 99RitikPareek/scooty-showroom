@@ -15,6 +15,11 @@ import {
   ShieldCheck,
   Wrench,
   CreditCard,
+  Star,
+  Users,
+  Award,
+  CheckCircle2,
+  Sparkles,
 } from "lucide-react";
 
 import VehicleCard from "../../components/vehicle/VehicleCard";
@@ -28,6 +33,7 @@ const HomePage = () => {
   const [featuredVehicles, setFeaturedVehicles] = useState<Vehicle[]>([]);
   const [loadingVehicles, setLoadingVehicles] = useState(true);
   const [vehicleError, setVehicleError] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<"ALL" | "SCOOTER" | "MOTORCYCLE" | "ELECTRIC">("ALL");
 
   const [offers, setOffers] = useState<OfferResponse[]>([]);
   const [offersLoading, setOffersLoading] = useState(true);
@@ -64,14 +70,21 @@ const HomePage = () => {
     loadOffers();
   }, []);
 
+  const filteredVehicles = featuredVehicles.filter((v) => {
+    if (selectedCategory === "ALL") return true;
+    if (selectedCategory === "ELECTRIC") return v.category?.toUpperCase() === "ELECTRIC" || v.fuelType?.toUpperCase() === "ELECTRIC";
+    if (selectedCategory === "SCOOTER") return v.category?.toUpperCase() === "SCOOTER";
+    if (selectedCategory === "MOTORCYCLE") return v.category?.toUpperCase() === "MOTORCYCLE" || v.category?.toUpperCase() === "BIKE";
+    return true;
+  });
+
   return (
     <main className="home-page">
 
       {/* =========================================================
-          HERO SECTION WITH YOUTUBE VIDEO BACKGROUND
+          HERO SECTION WITH VIDEO BACKGROUND & GLASSMORPHISM
          ========================================================= */}
       <section className="hero-section">
-        {/* Background Video from YouTube */}
         <video
           className="hero-video"
           autoPlay
@@ -84,46 +97,110 @@ const HomePage = () => {
           Your browser does not support the video tag.
         </video>
 
-        {/* Dark Overlay */}
         <div className="hero-video-overlay" />
 
         <div className="container">
           <div className="hero-content">
-
             <div className="hero-text">
               <div className="hero-badge">
                 <ShieldCheck size={15} />
-                <span>SHRI HARI SUZUKI</span>
+                <span>SHRI HARI SUZUKI • AUTHORISED DEALERSHIP</span>
               </div>
 
               <h1>
-                Ride Your
-                <span>Dreams</span>
+                Ride Your <br />
+                <span className="hero-blue-title">Suzuki Dreams</span>
               </h1>
 
               <p>
-                Discover the latest Suzuki scooters and quality pre-owned vehicles at Shri Hari Suzuki.
-                Trusted vehicles, transparent pricing and dependable service.
+                Experience the perfect blend of performance, luxury & fuel efficiency.
+                Explore Suzuki Access 125, Burgman Street, Avenis, Gixxer 150 & e-Access EV at Gunas leading Suzuki showroom.
               </p>
 
               <div className="hero-actions">
                 <Link to="/vehicles" className="btn btn-primary">
-                  Explore Vehicles
+                  Explore Showroom
                   <ArrowRight size={18} />
                 </Link>
 
                 <Link to="/test-ride" className="btn btn-outline-light">
                   <CalendarDays size={18} />
-                  Book a Test Ride
+                  Book Test Ride
                 </Link>
               </div>
 
-              <div className="hero-contact">
-                <Phone size={16} />
-                <span>Call us: 9425131697</span>
+              {/* Floating Quick Action Strip */}
+              <div className="hero-quick-strip">
+                <Link to="/service" className="quick-chip">
+                  <Wrench size={15} color="#38bdf8" />
+                  <span>Book Service</span>
+                </Link>
+
+                <Link to="/offers" className="quick-chip">
+                  <BadgePercent size={15} color="#38bdf8" />
+                  <span>Latest Offers</span>
+                </Link>
+
+                <a
+                  href="https://wa.me/919425131697?text=Hello%20Shri%20Hari%20Suzuki%20Guna,%20I%20want%20information%20about%20your%20vehicles."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="quick-chip wa-chip"
+                >
+                  <MessageSquare size={15} color="#25d366" />
+                  <span>WhatsApp Chat</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          TRUST STATS COUNTER STRIP
+         ========================================================= */}
+      <section className="trust-stats-strip">
+        <div className="container">
+          <div className="trust-stats-grid">
+            <div className="trust-stat-card">
+              <div className="trust-stat-icon">
+                <Users size={24} color="#38bdf8" />
+              </div>
+              <div>
+                <strong>10,000+</strong>
+                <span>Happy Suzuki Owners</span>
               </div>
             </div>
 
+            <div className="trust-stat-card">
+              <div className="trust-stat-icon">
+                <Award size={24} color="#38bdf8" />
+              </div>
+              <div>
+                <strong>#1 Dealership</strong>
+                <span>Authorised in Guna</span>
+              </div>
+            </div>
+
+            <div className="trust-stat-card">
+              <div className="trust-stat-icon">
+                <ShieldCheck size={24} color="#38bdf8" />
+              </div>
+              <div>
+                <strong>5-Year Warranty</strong>
+                <span>Official Suzuki Support</span>
+              </div>
+            </div>
+
+            <div className="trust-stat-card">
+              <div className="trust-stat-icon">
+                <Star size={24} color="#f59e0b" />
+              </div>
+              <div>
+                <strong>4.9 ★ Rating</strong>
+                <span>Verified Customer Score</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -135,93 +212,106 @@ const HomePage = () => {
         <div className="container">
           <div className="section-heading">
             <span>EXPLORE OUR RANGE</span>
-            <h2>Find The Right Vehicle For You</h2>
-            <p>Choose from our new Suzuki scooters and carefully selected pre-owned vehicles.</p>
+            <h2>Find The Perfect Ride For You</h2>
+            <p>Choose from our brand new Suzuki scooters & bikes or quality pre-owned vehicles.</p>
           </div>
 
-          <div className="type-grid">
-            {/* Fully Clickable New Vehicles Card */}
-            <Link to="/vehicles?type=NEW" className="type-card" style={{ textDecoration: "none" }}>
-              <div className="type-card-content">
-                <div className="type-icon">
-                  <Bike size={28} color="#ffffff" />
+          <div className="type-grid-v2">
+            {/* NEW VEHICLES CARD */}
+            <div className="range-card-v2 new-range-card">
+              <div className="range-card-image-wrap">
+                <img src="/banners/new-suzuki-showroom.jpg" alt="Brand New Suzuki Range" className="range-card-img" />
+                <div className="range-card-img-overlay" />
+                <div className="range-badge">
+                  <Sparkles size={14} />
+                  <span>BRAND NEW SUZUKI RANGE</span>
                 </div>
-                <h3>New Vehicles</h3>
-                <p>Explore the latest Suzuki models with modern technology, stylish design and reliable performance.</p>
-                <span className="card-link">
-                  Explore New Vehicles
-                  <ArrowRight size={16} />
-                </span>
               </div>
-            </Link>
 
-            {/* Fully Clickable Pre-Owned Vehicles Card */}
-            <Link to="/vehicles?type=USED" className="type-card used-card" style={{ textDecoration: "none" }}>
-              <div className="type-card-content">
-                <div className="type-icon">
-                  <BadgeCheck size={28} color="#ffffff" />
-                </div>
-                <h3>Pre-Owned Vehicles</h3>
-                <p>Quality checked pre-owned vehicles at competitive prices with complete transparency.</p>
-                <span className="card-link">
-                  Explore Pre-Owned
-                  <ArrowRight size={16} />
-                </span>
+              <div className="range-card-body">
+                <h3>Brand New Suzuki Range</h3>
+                <p>Explore official Suzuki scooters & motorcycles equipped with SEP engine technology & digital navigation console.</p>
+
+                <ul className="range-bullets">
+                  <li className="bullet-chip red-chip">
+                    <span className="bullet-icon-wrap red-icon"><CheckCircle2 size={15} /></span>
+                    <span>Latest SEP Engine & High Fuel Efficiency</span>
+                  </li>
+                  <li className="bullet-chip red-chip">
+                    <span className="bullet-icon-wrap red-icon"><CheckCircle2 size={15} /></span>
+                    <span>5-Year Official Suzuki Warranty Support</span>
+                  </li>
+                  <li className="bullet-chip red-chip">
+                    <span className="bullet-icon-wrap red-icon"><CheckCircle2 size={15} /></span>
+                    <span>Bluetooth Digital Console & Navigation</span>
+                  </li>
+                  <li className="bullet-chip red-chip">
+                    <span className="bullet-icon-wrap red-icon"><CheckCircle2 size={15} /></span>
+                    <span>Instant Low-EMI Finance & Spot Delivery</span>
+                  </li>
+                  <li className="bullet-chip red-chip">
+                    <span className="bullet-icon-wrap red-icon"><CheckCircle2 size={15} /></span>
+                    <span>100% Genuine Parts & Official Spares</span>
+                  </li>
+                </ul>
+
+                <Link to="/vehicles?type=NEW" className="range-btn btn-primary-gradient">
+                  Explore New Range
+                  <ArrowRight size={18} />
+                </Link>
               </div>
-            </Link>
+            </div>
+
+            {/* PRE-OWNED VEHICLES CARD */}
+            <div className="range-card-v2 used-range-card">
+              <div className="range-card-image-wrap">
+                <img src="/banners/certified-preowned-suzuki.jpg" alt="Certified Pre-Owned Vehicles" className="range-card-img" />
+                <div className="range-card-img-overlay" />
+                <div className="range-badge preowned-badge">
+                  <BadgeCheck size={14} />
+                  <span>50-POINT CHECKED PRE-OWNED</span>
+                </div>
+              </div>
+
+              <div className="range-card-body">
+                <h3>Certified Pre-Owned Vehicles</h3>
+                <p>Quality 50-point checked pre-owned scooters & motorcycles with transparent pricing, full history & warranty.</p>
+
+                <ul className="range-bullets">
+                  <li className="bullet-chip blue-chip">
+                    <span className="bullet-icon-wrap blue-icon"><CheckCircle2 size={15} /></span>
+                    <span>50-Point Quality Inspection Certified</span>
+                  </li>
+                  <li className="bullet-chip blue-chip">
+                    <span className="bullet-icon-wrap blue-icon"><CheckCircle2 size={15} /></span>
+                    <span>Verified Vehicle History & RC Documentation</span>
+                  </li>
+                  <li className="bullet-chip blue-chip">
+                    <span className="bullet-icon-wrap blue-icon"><CheckCircle2 size={15} /></span>
+                    <span>Best Resale Value & Exchange Bonus</span>
+                  </li>
+                  <li className="bullet-chip blue-chip">
+                    <span className="bullet-icon-wrap blue-icon"><CheckCircle2 size={15} /></span>
+                    <span>Refurbished Condition & Warranty Guarantee</span>
+                  </li>
+                  <li className="bullet-chip blue-chip">
+                    <span className="bullet-icon-wrap blue-icon"><CheckCircle2 size={15} /></span>
+                    <span>Hassle-Free Name Transfer & Insurance</span>
+                  </li>
+                </ul>
+
+                <Link to="/vehicles?type=USED" className="range-btn btn-blue-gradient">
+                  Explore Pre-Owned Vehicles
+                  <ArrowRight size={18} />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* =========================================================
-          WHY CHOOSE US SECTION
-         ========================================================= */}
-      <section className="section why-section">
-        <div className="container">
-          <div className="section-heading">
-            <span>WHY CHOOSE US</span>
-            <h2>A Better Way To Buy Your Scooter</h2>
-            <p>We make buying and servicing your vehicle simple, transparent, and rewarding.</p>
-          </div>
-
-          <div className="features-grid">
-            <div className="feature-card">
-              <div className="feature-icon">
-                <ShieldCheck size={26} />
-              </div>
-              <h3>Authorized Suzuki Dealer</h3>
-              <p>Official dealership in Guna providing genuine Suzuki scooters and motorcycles.</p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon">
-                <BadgePercent size={26} />
-              </div>
-              <h3>Best Price & Offers</h3>
-              <p>Competitive transparent pricing with exclusive showroom discounts and deals.</p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon">
-                <CreditCard size={26} />
-              </div>
-              <h3>Easy Finance & Exchange</h3>
-              <p>Hassle-free vehicle loans, quick approvals and attractive exchange value.</p>
-            </div>
-
-            <div className="feature-card">
-              <div className="feature-icon">
-                <Wrench size={26} />
-              </div>
-              <h3>Genuine Service & Care</h3>
-              <p>Certified mechanics, state-of-the-art workshop and 100% genuine Suzuki spare parts.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================
-          FEATURED VEHICLES SECTION
+          FEATURED VEHICLES SECTION WITH CATEGORY FILTERS
          ========================================================= */}
       <section className="section featured-section">
         <div className="container">
@@ -230,14 +320,46 @@ const HomePage = () => {
               <span className="home-section-eyebrow">
                 OUR SHOWROOM HIGHLIGHTS
               </span>
-              <h2>Featured Vehicles</h2>
-              <p>Discover our top-recommended Suzuki scooters and bikes.</p>
+              <h2>Featured Suzuki Lineup</h2>
+              <p>Discover our top-rated scooters, motorcycles & electric vehicles in Guna.</p>
             </div>
 
             <Link to="/vehicles" className="home-section-link">
               View All Vehicles
               <ArrowRight size={17} />
             </Link>
+          </div>
+
+          {/* Interactive Category Filter Tabs */}
+          <div className="home-category-tabs">
+            <button
+              type="button"
+              className={`cat-tab-btn ${selectedCategory === "ALL" ? "active" : ""}`}
+              onClick={() => setSelectedCategory("ALL")}
+            >
+              All Vehicles ({featuredVehicles.length})
+            </button>
+            <button
+              type="button"
+              className={`cat-tab-btn ${selectedCategory === "SCOOTER" ? "active" : ""}`}
+              onClick={() => setSelectedCategory("SCOOTER")}
+            >
+              🛵 Scooters
+            </button>
+            <button
+              type="button"
+              className={`cat-tab-btn ${selectedCategory === "MOTORCYCLE" ? "active" : ""}`}
+              onClick={() => setSelectedCategory("MOTORCYCLE")}
+            >
+              🏍️ Bikes & Motorcycles
+            </button>
+            <button
+              type="button"
+              className={`cat-tab-btn ${selectedCategory === "ELECTRIC" ? "active" : ""}`}
+              onClick={() => setSelectedCategory("ELECTRIC")}
+            >
+              ⚡ Electric EV
+            </button>
           </div>
 
           {loadingVehicles ? (
@@ -250,14 +372,14 @@ const HomePage = () => {
               <AlertCircle size={32} />
               <span>{vehicleError}</span>
             </div>
-          ) : featuredVehicles.length === 0 ? (
+          ) : filteredVehicles.length === 0 ? (
             <div className="home-offers-state">
               <Bike size={32} />
-              <span>No featured vehicles available right now.</span>
+              <span>No vehicles found in this category right now.</span>
             </div>
           ) : (
             <div className="vehicles-grid">
-              {featuredVehicles.map((vehicle) => (
+              {filteredVehicles.map((vehicle) => (
                 <VehicleCard
                   key={vehicle.id}
                   vehicle={vehicle}
@@ -269,11 +391,58 @@ const HomePage = () => {
           {!loadingVehicles && !vehicleError && featuredVehicles.length > 0 && (
             <div className="featured-view-all" style={{ textAlign: "center", marginTop: "40px" }}>
               <Link to="/vehicles" className="btn btn-primary">
-                View All Vehicles
+                View Full Showroom Inventory
                 <ArrowRight size={18} />
               </Link>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* =========================================================
+          WHY CHOOSE US SECTION
+         ========================================================= */}
+      <section className="section why-section">
+        <div className="container">
+          <div className="section-heading">
+            <span>WHY CHOOSE US</span>
+            <h2>Why Choose Shri Hari Suzuki Guna</h2>
+            <p>We make buying and servicing your vehicle simple, transparent, and rewarding.</p>
+          </div>
+
+          <div className="features-grid">
+            <div className="feature-card">
+              <div className="feature-icon">
+                <ShieldCheck size={26} />
+              </div>
+              <h3>Authorised Suzuki Dealer</h3>
+              <p>Official authorised Suzuki dealership in Guna offering authentic sales, service & warranty support.</p>
+            </div>
+
+            <div className="feature-card">
+              <div className="feature-icon">
+                <BadgePercent size={26} />
+              </div>
+              <h3>Best Price & Offers</h3>
+              <p>100% transparent pricing with exclusive showroom cashback, festival offers & exchange bonuses.</p>
+            </div>
+
+            <div className="feature-card">
+              <div className="feature-icon">
+                <CreditCard size={26} />
+              </div>
+              <h3>Instant Low-EMI Finance</h3>
+              <p>Hassle-free vehicle loans with minimal documentation, low interest rates & instant approvals.</p>
+            </div>
+
+            <div className="feature-card">
+              <div className="feature-icon">
+                <Wrench size={26} />
+              </div>
+              <h3>Genuine Spares & Service</h3>
+              <p>Certified Suzuki mechanics, state-of-the-art diagnostic tools & 100% genuine spare parts.</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -285,10 +454,10 @@ const HomePage = () => {
           <div className="home-section-header">
             <div>
               <span className="home-section-eyebrow">
-                EXCLUSIVE OFFERS
+                EXCLUSIVE SHOWROOM OFFERS
               </span>
-              <h2>Offers & Promotions</h2>
-              <p>Get the best deals on your favourite vehicles.</p>
+              <h2>Active Offers & Discounts</h2>
+              <p>Get the best deals on your favourite Suzuki vehicles.</p>
             </div>
 
             <Link to="/offers" className="home-section-link">
@@ -305,7 +474,7 @@ const HomePage = () => {
           ) : offers.length === 0 ? (
             <div className="home-offers-state">
               <BadgePercent size={32} />
-              <span>No active offers available right now.</span>
+              <span>No active offers available right now. Contact showroom for special spot deals!</span>
             </div>
           ) : (
             <div className="home-offers-grid">
@@ -342,7 +511,7 @@ const HomePage = () => {
                   </div>
 
                   <Link to={`/enquiry/${offer.vehicleId}`} className="home-offer-btn">
-                    Enquire Now
+                    Enquire Offer Deal
                     <ArrowRight size={16} />
                   </Link>
                 </article>
@@ -353,7 +522,7 @@ const HomePage = () => {
       </section>
 
       {/* =========================================================
-          CUSTOMER ENQUIRY
+          CUSTOMER ENQUIRY SECTION (RESTORED)
          ========================================================= */}
       <section className="home-enquiry-section">
         <div className="container">
@@ -363,9 +532,8 @@ const HomePage = () => {
             </div>
 
             <div className="home-enquiry-text">
-              <span className="home-enquiry-eyebrow">HAVE A QUESTION?</span>
-              <h2>Interested in a Suzuki vehicle?</h2>
-              <p>Get in touch with our showroom team. Ask about pricing, availability, features and more.</p>
+              <h2 className="home-enquiry-heading">HAVE A QUESTION?</h2>
+              <p className="home-enquiry-highlight">Get in touch with our showroom team! Ask about pricing, availability, features and EMI finance.</p>
             </div>
 
             <Link to="/enquiry" className="home-enquiry-btn">
@@ -377,21 +545,90 @@ const HomePage = () => {
       </section>
 
       {/* =========================================================
-          SHOWROOM CTA / LOCATION
+          CUSTOMER TESTIMONIALS SECTION
+         ========================================================= */}
+      <section className="section testimonials-section">
+        <div className="container">
+          <div className="section-heading">
+            <span className="section-eyebrow-red">WHAT OUR RIDERS SAY</span>
+            <h2>Customer Experiences at Shri Hari Suzuki</h2>
+            <p>Read real feedback from happy scooter & motorcycle owners in Guna.</p>
+          </div>
+
+          <div className="testimonials-grid">
+            <div className="testimonial-card">
+              <div className="testi-stars">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} size={16} fill="#f59e0b" color="#f59e0b" />
+                ))}
+              </div>
+              <p className="testi-text">
+                "Bought Suzuki Access 125 from Shri Hari Suzuki Guna. Excellent customer service, transparent pricing, and instant loan approval. Highly recommended!"
+              </p>
+              <div className="testi-author">
+                <div className="testi-avatar">RP</div>
+                <div>
+                  <strong>Rahul Sharma</strong>
+                  <span>Bought Access 125 • Verified Buyer</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="testimonial-card">
+              <div className="testi-stars">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} size={16} fill="#f59e0b" color="#f59e0b" />
+                ))}
+              </div>
+              <p className="testi-text">
+                "The Burgman Street Ride Connect Edition is fantastic! Smooth ride quality and the team at Kushmoda Chowki showroom delivered my vehicle on the same day."
+              </p>
+              <div className="testi-author">
+                <div className="testi-avatar">AK</div>
+                <div>
+                  <strong>Amit Kumar</strong>
+                  <span>Bought Burgman Street • Verified Buyer</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="testimonial-card">
+              <div className="testi-stars">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} size={16} fill="#f59e0b" color="#f59e0b" />
+                ))}
+              </div>
+              <p className="testi-text">
+                "Great experience servicing my Gixxer SF 150 at their official service center. Genuine Suzuki spare parts and quick turnaround time!"
+              </p>
+              <div className="testi-author">
+                <div className="testi-avatar">VS</div>
+                <div>
+                  <strong>Vikram Singh</strong>
+                  <span>Gixxer SF Owner • Verified Service Customer</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          SHOWROOM LOCATION & CONTACT CTA
          ========================================================= */}
       <section className="showroom-cta">
         <div className="container showroom-cta-content">
           <div>
-            <span>VISIT SHRI HARI SUZUKI</span>
+            <span>VISIT SHRI HARI SUZUKI GUNA</span>
             <h2>Ready To Experience The Ride?</h2>
-            <p>Visit our showroom for the latest Suzuki scooters, offers and professional assistance.</p>
+            <p>Visit our official dealership at Kushmoda Chowki for test rides, festive offers and professional assistance.</p>
 
             <div className="location-info">
-              <MapPin size={20} />
+              <MapPin size={22} color="#ff4d4d" />
               <div>
-                <strong>Our Showroom</strong>
-                <p>
-                  Hotel The Sara, AB Road,<br />
+                <strong style={{ color: "#ffffff", fontSize: "1.05rem" }}>Showroom Address</strong>
+                <p style={{ margin: "4px 0 0", color: "#cbd5e1", fontSize: "0.95rem" }}>
+                  Plot No 27, AB Rd, Kushmoda Chowki,<br />
                   Guna, Madhya Pradesh - 473001
                 </p>
               </div>
@@ -399,19 +636,19 @@ const HomePage = () => {
           </div>
 
           <div className="showroom-actions">
-            <a href="tel:9425131697" className="btn btn-light">
+            <a href="tel:+919425131697" className="btn btn-light">
               <Phone size={18} />
-              Call Now
+              Call Showroom
             </a>
 
             <a
-              href="http://www.hotelthesara.com/"
+              href="https://maps.app.goo.gl/uX38YtBwzG4c14k28"
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-outline-light"
             >
               <MapPin size={18} />
-              Visit Location
+              Get Google Maps Directions
             </a>
           </div>
         </div>

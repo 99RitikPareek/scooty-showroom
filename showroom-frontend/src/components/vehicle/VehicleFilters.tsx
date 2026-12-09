@@ -134,6 +134,8 @@ const VehicleFilters = ({
               <optgroup label="Electric EV">
                 <option value="Access">e-Access (EV Access)</option>
                 <option value="Burgman">e-Burgman (EV Burgman)</option>
+                <option value="DX">Kinetic DX / DX+</option>
+                <option value="E-Luna">Kinetic E-Luna</option>
               </optgroup>
             )}
           </select>

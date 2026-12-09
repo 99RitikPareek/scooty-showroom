@@ -15,6 +15,7 @@ import {
 
 import vehicleService from "../../services/vehicleService";
 import type { Vehicle } from "../../types/vehicle";
+import { getErrorMessage } from "../../utils/errorUtils";
 
 const AdminVehiclesPage = () => {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -22,6 +23,7 @@ const AdminVehiclesPage = () => {
   const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
+  const [brandFilter, setBrandFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [fuelFilter, setFuelFilter] = useState("");
 
@@ -47,6 +49,14 @@ const AdminVehiclesPage = () => {
     loadVehicles();
   }, [loadVehicles]);
 
+  const availableBrands = useMemo(() => {
+    const set = new Set<string>();
+    vehicles.forEach((v) => {
+      if (v.brandName) set.add(v.brandName);
+    });
+    return Array.from(set).sort();
+  }, [vehicles]);
+
   const filteredVehicles = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
@@ -58,6 +68,10 @@ const AdminVehiclesPage = () => {
         vehicle.brandName?.toLowerCase().includes(keyword) ||
         vehicle.variant?.toLowerCase().includes(keyword);
 
+      const matchesBrand =
+        !brandFilter ||
+        vehicle.brandName?.toLowerCase() === brandFilter.toLowerCase();
+
       const matchesType =
         !typeFilter ||
         vehicle.vehicleType === typeFilter;
@@ -68,11 +82,12 @@ const AdminVehiclesPage = () => {
 
       return (
         matchesSearch &&
+        matchesBrand &&
         matchesType &&
         matchesFuel
       );
     });
-  }, [vehicles, search, typeFilter, fuelFilter]);
+  }, [vehicles, search, brandFilter, typeFilter, fuelFilter]);
 
   const handleDelete = async (id: number) => {
     const confirmed = window.confirm(
@@ -95,7 +110,7 @@ const AdminVehiclesPage = () => {
       console.error("Delete Vehicle Error:", err);
 
       alert(
-        "Unable to delete this vehicle. Please try again."
+        getErrorMessage(err, "Unable to delete this vehicle. Please try again.")
       );
     }
   };
@@ -176,6 +191,29 @@ const AdminVehiclesPage = () => {
               setSearch(e.target.value)
             }
           />
+
+        </div>
+
+        <div className="admin-filter-select">
+
+          <label>Brand</label>
+
+          <select
+            value={brandFilter}
+            onChange={(e) =>
+              setBrandFilter(e.target.value)
+            }
+          >
+            <option value="">
+              All Brands
+            </option>
+
+            {availableBrands.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
 
         </div>
 

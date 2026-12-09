@@ -721,6 +721,17 @@ const AdminTestRidesPage = () => {
 
                           <div className="admin-action-buttons">
 
+                            <a
+                              href={`https://wa.me/91${(ride.phone || "").replace(/[^0-9]/g, "").replace(/^91/, "")}?text=${encodeURIComponent(`Hello ${ride.customerName}, regarding your Test Ride booking for ${ride.vehicleName || "Suzuki Vehicle"} on ${ride.preferredDate} @ ${ride.preferredTime || "specified time"} (Status: ${ride.status || "PENDING"}): Shri Hari Suzuki Guna.`)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="admin-action-btn whatsapp"
+                              title="Chat & Notify on WhatsApp"
+                              style={{ background: "#25d366", color: "#ffffff", width: "32px", height: "32px", borderRadius: "6px", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
+                            >
+                              <MessageSquare size={17} />
+                            </a>
+
                             <button
                               type="button"
                               className="admin-action-btn view"

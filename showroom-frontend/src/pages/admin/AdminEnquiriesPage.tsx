@@ -980,6 +980,17 @@ const AdminEnquiriesPage = () => {
 
                           <div className="admin-action-buttons">
 
+                            <a
+                              href={`https://wa.me/91${(enquiry.phone || "").replace(/[^0-9]/g, "").replace(/^91/, "")}?text=${encodeURIComponent(`Hello ${enquiry.customerName}, regarding your enquiry for ${enquiry.vehicleName || "Suzuki Vehicle"} at Shri Hari Suzuki Guna (Status: ${enquiry.status || "NEW"}):`)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="admin-action-btn whatsapp"
+                              title="Chat & Notify on WhatsApp"
+                              style={{ background: "#25d366", color: "#ffffff", width: "32px", height: "32px", borderRadius: "6px", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
+                            >
+                              <MessageSquare size={17} />
+                            </a>
+
                             <button
                               type="button"
                               className="admin-action-btn view"

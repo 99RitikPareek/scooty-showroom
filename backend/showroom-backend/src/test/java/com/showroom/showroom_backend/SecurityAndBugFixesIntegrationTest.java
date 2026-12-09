@@ -211,6 +211,8 @@ class SecurityAndBugFixesIntegrationTest {
         Admin reloaded = adminRepository.findByEmail("admin@showroom.com").orElseThrow();
         assertThat(reloaded.getPassword()).isEqualTo(originalHash);
         assertThat(passwordEncoder.matches("CustomSecurePass99!", reloaded.getPassword())).isTrue();
+        assertThat(brandRepository.findByNameIgnoreCase("Suzuki")).isPresent();
+        assertThat(brandRepository.findByNameIgnoreCase("Kinetic EV")).isPresent();
     }
 
     @Test
@@ -290,6 +292,15 @@ class SecurityAndBugFixesIntegrationTest {
                 null, null, null, null, null, null, null, null, "ELECTRIC", null, 0, 10, "createdAt", "desc"
         );
         assertThat(evPage.getContent()).extracting("name").containsExactly("Access EV");
+
+        Brand kineticBrand = brandRepository.findByNameIgnoreCase("Kinetic EV")
+                .orElseGet(() -> brandRepository.save(new Brand("Kinetic EV", null)));
+        saveVehicle(kineticBrand, "DX+", "DX", "ELECTRIC", "ELECTRIC");
+
+        var kineticByKeyword = vehicleService.filterVehicles(
+                "Kinetic", null, null, null, null, null, null, null, "ELECTRIC", null, 0, 10, "createdAt", "desc"
+        );
+        assertThat(kineticByKeyword.getContent()).extracting("name").containsExactly("DX+");
     }
 
     @Test

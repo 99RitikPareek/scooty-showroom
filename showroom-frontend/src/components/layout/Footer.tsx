@@ -67,12 +67,14 @@ const Footer = () => {
           </a>
 
           <a
-            href="http://www.hotelthesara.com/"
+            href="https://maps.google.com/?q=Shri+Hari+Suzuki,Plot+No+27,AB+Rd,Vindhyachal+Colony,Gandhi+Nagar,Kushmoda+Chowki,Guna,Madhya+Pradesh+473001"
             target="_blank"
             rel="noopener noreferrer"
+            title="Open Showroom Location on Google Maps"
+            style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}
           >
-            <MapPin size={17} />
-            <span>Hotel The Sara</span>
+            <MapPin size={17} style={{ flexShrink: 0, marginTop: "2px", color: "#E60012" }} />
+            <span style={{ fontSize: "0.86rem", lineHeight: "1.35" }}>Plot No 27, AB Rd, Vindhyachal Colony, Gandhi Nagar, Kushmoda Chowki, Guna (M.P.) 473001</span>
           </a>
         </div>
       </div>

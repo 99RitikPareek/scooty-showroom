@@ -7,6 +7,7 @@ import {
   Eye,
   Phone,
   X,
+  MessageSquare,
 } from "lucide-react";
 import serviceBookingService from "../../services/serviceBookingService";
 import type {
@@ -296,6 +297,15 @@ const AdminServiceBookingsPage: React.FC = () => {
                   </td>
                   <td style={{ padding: "12px 16px", textAlign: "right" }}>
                     <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end" }}>
+                      <a
+                        href={`https://wa.me/91${(booking.phone || "").replace(/[^0-9]/g, "").replace(/^91/, "")}?text=${encodeURIComponent(`Hello ${booking.customerName}, regarding your Service Booking (${booking.bookingCode}) for ${booking.vehicleModel} on ${booking.preferredDate} (Status: ${booking.status}): Shri Hari Suzuki Service Center Guna.`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Chat & Notify on WhatsApp"
+                        style={{ padding: "6px", borderRadius: "6px", border: "1px solid #25d366", background: "#25d366", color: "#fff", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
+                      >
+                        <MessageSquare size={16} />
+                      </a>
                       <button
                         type="button"
                         className="admin-icon-btn"

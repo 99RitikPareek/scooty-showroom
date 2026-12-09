@@ -26,15 +26,15 @@ const Navbar = () => {
         <div className="container top-bar-content">
 
           <div className="company-name">
-            Shri Harivallabh Automobiles Services Pvt. Ltd.
+            Shri Harivallabh Automobiles Services Pvt. Ltd. • Plot No 27, AB Rd, Kushmoda Chowki, Guna (M.P.) 473001
           </div>
 
           <a
             href="tel:9425131697"
             className="top-phone"
           >
-            <Phone size={14} />
-            94251 31697
+            <Phone size={13} />
+            +91 94251 31697
           </a>
 
         </div>
@@ -57,16 +57,16 @@ const Navbar = () => {
               src="/suzuki-logo.png"
               alt="Suzuki Logo"
               style={{
-                height: "40px",
+                height: "42px",
                 width: "auto",
                 objectFit: "contain",
                 display: "block",
-                filter: "drop-shadow(0 2px 4px rgba(230, 0, 18, 0.2))",
+                filter: "drop-shadow(0 2px 6px rgba(230, 0, 18, 0.25))",
               }}
             />
 
             <div className="brand-text">
-              <strong>SHRI HARI</strong>
+              <strong>SHRIHARI</strong>
               <span>SUZUKI</span>
             </div>
           </Link>
@@ -79,9 +79,7 @@ const Navbar = () => {
               to="/"
               end
               className={({ isActive }) =>
-                `nav-link ${
-                  isActive ? "active" : ""
-                }`
+                `nav-link ${isActive ? "active" : ""}`
               }
             >
               Home
@@ -90,9 +88,7 @@ const Navbar = () => {
             <NavLink
               to="/vehicles"
               className={({ isActive }) =>
-                `nav-link ${
-                  isActive ? "active" : ""
-                }`
+                `nav-link ${isActive ? "active" : ""}`
               }
             >
               All Vehicles
@@ -101,20 +97,25 @@ const Navbar = () => {
             {/* SCOOTERS DROPDOWN */}
             <div className="nav-dropdown">
               <Link to="/vehicles?category=SCOOTER" className="nav-link nav-dropdown-trigger">
-                Scooters <ChevronDown size={13} style={{ marginLeft: "2px" }} />
+                Scooters <ChevronDown size={13} className="dropdown-arrow" />
               </Link>
               <div className="nav-dropdown-menu">
                 <Link to="/vehicles?category=SCOOTER" className="nav-dropdown-item title-item">
-                  🛵 All Scooters
+                  <span>All Scooters</span>
+                  <span className="dropdown-subtitle">Explore Family & Sport Scooters</span>
                 </Link>
+                <div className="dropdown-divider" />
                 <Link to="/vehicles?category=SCOOTER&model=Access" className="nav-dropdown-item">
-                  Access 125
+                  <span className="item-name">Access 125</span>
+                  <span className="item-badge">Bestseller</span>
                 </Link>
                 <Link to="/vehicles?category=SCOOTER&model=Avenis" className="nav-dropdown-item">
-                  Avenis 125
+                  <span className="item-name">Avenis</span>
+                  <span className="item-badge sport">Sporty</span>
                 </Link>
                 <Link to="/vehicles?category=SCOOTER&model=Burgman" className="nav-dropdown-item">
-                  Burgman Street
+                  <span className="item-name">Burgman Street</span>
+                  <span className="item-badge premium">Maxi</span>
                 </Link>
               </div>
             </div>
@@ -122,17 +123,21 @@ const Navbar = () => {
             {/* BIKES DROPDOWN */}
             <div className="nav-dropdown">
               <Link to="/vehicles?category=BIKE" className="nav-link nav-dropdown-trigger">
-                Bikes <ChevronDown size={13} style={{ marginLeft: "2px" }} />
+                Bikes <ChevronDown size={13} className="dropdown-arrow" />
               </Link>
               <div className="nav-dropdown-menu">
                 <Link to="/vehicles?category=BIKE" className="nav-dropdown-item title-item">
-                  🏍️ All Bikes
+                  <span>All Motorcycles</span>
+                  <span className="dropdown-subtitle">Performance & Racing Heritage</span>
                 </Link>
+                <div className="dropdown-divider" />
                 <Link to="/vehicles?category=BIKE&model=Gixxer" className="nav-dropdown-item">
-                  Gixxer
+                  <span className="item-name">Gixxer</span>
+                  <span className="item-badge">Naked Sport</span>
                 </Link>
                 <Link to="/vehicles?category=BIKE&model=SF" className="nav-dropdown-item">
-                  Gixxer SF
+                  <span className="item-name">Gixxer SF</span>
+                  <span className="item-badge sport">Race Edition</span>
                 </Link>
               </div>
             </div>
@@ -140,18 +145,23 @@ const Navbar = () => {
             {/* EV DROPDOWN */}
             <div className="nav-dropdown">
               <Link to="/vehicles?category=ELECTRIC" className="nav-link nav-dropdown-trigger">
-                EV <ChevronDown size={13} style={{ marginLeft: "2px" }} />
+                EV <ChevronDown size={13} className="dropdown-arrow" />
               </Link>
               <div className="nav-dropdown-menu">
                 <Link to="/vehicles?category=ELECTRIC" className="nav-dropdown-item title-item">
-                  ⚡ All EV Electric
+                  <span>Electric Vehicles (EV)</span>
+                  <span className="dropdown-subtitle">Clean Green Eco Mobility</span>
                 </Link>
+                <div className="dropdown-divider" />
                 <Link to="/vehicles?category=ELECTRIC&model=Access" className="nav-dropdown-item">
-                  e-Access (EV Access)
+                  <span className="item-name">Suzuki e-Access</span>
+                  <span className="item-badge ev">Eco EV</span>
                 </Link>
-                <Link to="/vehicles?category=ELECTRIC&model=Burgman" className="nav-dropdown-item">
-                  e-Burgman (EV Burgman)
+                <Link to="/vehicles?category=ELECTRIC&keyword=Kinetic" className="nav-dropdown-item">
+                  <span className="item-name">Kinetic EV (DX / DX+)</span>
+                  <span className="item-badge ev">Range-X LFP</span>
                 </Link>
+
               </div>
             </div>
 
@@ -160,12 +170,10 @@ const Navbar = () => {
             <NavLink
               to="/offers"
               className={({ isActive }) =>
-                `nav-link offers-nav-link ${
-                  isActive ? "active" : ""
-                }`
+                `nav-link offers-nav-link ${isActive ? "active" : ""}`
               }
             >
-              <BadgePercent size={16} />
+              <BadgePercent size={15} />
               Offers
             </NavLink>
 
@@ -173,21 +181,17 @@ const Navbar = () => {
             <NavLink
               to="/service"
               className={({ isActive }) =>
-                `nav-link ${
-                  isActive ? "active" : ""
-                }`
+                `nav-link ${isActive ? "active" : ""}`
               }
             >
-              <Wrench size={15} style={{ marginRight: "4px" }} />
+              <Wrench size={15} />
               Service
             </NavLink>
 
             <NavLink
               to="/test-ride"
               className={({ isActive }) =>
-                `nav-link ${
-                  isActive ? "active" : ""
-                }`
+                `nav-link ${isActive ? "active" : ""}`
               }
             >
               Test Ride
@@ -196,9 +200,7 @@ const Navbar = () => {
             <NavLink
               to="/contact"
               className={({ isActive }) =>
-                `nav-link ${
-                  isActive ? "active" : ""
-                }`
+                `nav-link ${isActive ? "active" : ""}`
               }
             >
               Contact
@@ -212,27 +214,26 @@ const Navbar = () => {
 
             <a
               href="tel:9425131697"
-              className="nav-call"
-              title="Call Shri Hari Suzuki"
+              className="nav-call-btn"
+              title="Call Showroom: +91 9425131697"
             >
-              <Phone size={18} />
+              <Phone size={17} />
             </a>
 
             <Link
               to="/service"
-              className="test-ride-btn"
-              style={{ background: "#2563eb", border: "none" }}
+              className="btn-header-action btn-service"
             >
-              <Wrench size={16} />
-              Book Service
+              <Wrench size={15} />
+              <span>Book Service</span>
             </Link>
 
             <Link
               to="/test-ride"
-              className="test-ride-btn"
+              className="btn-header-action btn-test-ride"
             >
-              <CalendarDays size={17} />
-              Book Test Ride
+              <CalendarDays size={16} />
+              <span>Book Test Ride</span>
             </Link>
 
           </div>
@@ -280,21 +281,22 @@ const Navbar = () => {
             </NavLink>
 
             <div className="mobile-nav-subgroup">
-              <div className="mobile-subgroup-title">🛵 Scooters</div>
+              <div className="mobile-subgroup-title">Scooters</div>
               <Link to="/vehicles?category=SCOOTER&model=Access" onClick={closeMobileMenu} className="mobile-sublink">• Access 125</Link>
-              <Link to="/vehicles?category=SCOOTER&model=Avenis" onClick={closeMobileMenu} className="mobile-sublink">• Avenis 125</Link>
+              <Link to="/vehicles?category=SCOOTER&model=Avenis" onClick={closeMobileMenu} className="mobile-sublink">• Avenis</Link>
               <Link to="/vehicles?category=SCOOTER&model=Burgman" onClick={closeMobileMenu} className="mobile-sublink">• Burgman Street</Link>
             </div>
 
             <div className="mobile-nav-subgroup">
-              <div className="mobile-subgroup-title">🏍️ Bikes</div>
+              <div className="mobile-subgroup-title">Bikes</div>
               <Link to="/vehicles?category=BIKE&model=Gixxer" onClick={closeMobileMenu} className="mobile-sublink">• Gixxer</Link>
               <Link to="/vehicles?category=BIKE&model=SF" onClick={closeMobileMenu} className="mobile-sublink">• Gixxer SF</Link>
             </div>
 
             <div className="mobile-nav-subgroup">
-              <div className="mobile-subgroup-title">⚡ EV Electric</div>
-              <Link to="/vehicles?category=ELECTRIC&model=Access" onClick={closeMobileMenu} className="mobile-sublink">• e-Access (EV Access)</Link>
+              <div className="mobile-subgroup-title">EV Electric</div>
+              <Link to="/vehicles?category=ELECTRIC&model=Access" onClick={closeMobileMenu} className="mobile-sublink">• Suzuki e-Access (EV Access)</Link>
+              <Link to="/vehicles?category=ELECTRIC&keyword=Kinetic" onClick={closeMobileMenu} className="mobile-sublink">• Kinetic EV (DX / DX+)</Link>
             </div>
 
             {/* MOBILE OFFERS */}
@@ -305,7 +307,7 @@ const Navbar = () => {
               className="mobile-nav-link offers-mobile-link"
             >
               <BadgePercent size={16} />
-              Offers
+              Offers & Discounts
             </NavLink>
 
             <NavLink
@@ -314,7 +316,7 @@ const Navbar = () => {
               className="mobile-nav-link"
             >
               <Wrench size={16} />
-              Service & Maintenance
+              Book Service & Maintenance
             </NavLink>
 
             <NavLink
@@ -322,7 +324,8 @@ const Navbar = () => {
               onClick={closeMobileMenu}
               className="mobile-nav-link"
             >
-              Test Ride
+              <CalendarDays size={16} />
+              Book Free Test Ride
             </NavLink>
 
             <NavLink
@@ -330,7 +333,7 @@ const Navbar = () => {
               onClick={closeMobileMenu}
               className="mobile-nav-link"
             >
-              Contact
+              Contact Showroom
             </NavLink>
 
             <a
@@ -339,7 +342,7 @@ const Navbar = () => {
               onClick={closeMobileMenu}
             >
               <Phone size={18} />
-              Call 94251 31697
+              Call +91 94251 31697
             </a>
 
           </div>

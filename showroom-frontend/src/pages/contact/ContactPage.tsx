@@ -13,11 +13,11 @@ const ContactPage = () => {
   const showroomPhone = "9425131697";
   const showroomEmail = "Shriharisuzuki@gmail.com";
   const showroomAddress =
-    "Hotel The Sara, AB Road, near Kushmoda Chowki, Gaushala Mahaveerpura, Guna, Madhya Pradesh 473001";
+    "Plot No 27, AB Rd, Vindhyachal Colony, Gandhi Nagar, Kushmoda Chowki, Guna, Madhya Pradesh 473001";
 
   // Google Maps Directions link for exact Guna showroom location
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    "Shri Hari Suzuki Hotel The Sara AB Road Guna Madhya Pradesh"
+    "Shri Hari Suzuki Plot No 27 AB Rd Vindhyachal Colony Gandhi Nagar Kushmoda Chowki Guna Madhya Pradesh 473001"
   )}`;
 
   // Interactive OpenStreetMap Embed URL centered at Guna, MP

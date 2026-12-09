@@ -23,6 +23,7 @@ const VehiclesPage = () => {
   const urlType = searchParams.get("type");
   const urlCategory = searchParams.get("category");
   const urlModel = searchParams.get("model");
+  const urlKeyword = searchParams.get("keyword");
 
   const type =
     urlType === "NEW" || urlType === "USED"
@@ -34,7 +35,7 @@ const VehiclesPage = () => {
   const [error, setError] = useState("");
 
   // Filters
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(urlKeyword || "");
   const [filterType, setFilterType] = useState<"" | "NEW" | "USED">(type ?? "");
   const [category, setCategory] = useState(urlCategory || "");
   const [modelFilter, setModelFilter] = useState(urlModel || "");
@@ -129,11 +130,12 @@ const VehiclesPage = () => {
    */
 
   useEffect(() => {
+    setSearch(urlKeyword || "");
     setFilterType(type ?? "");
     setCategory(urlCategory || "");
     setModelFilter(urlModel || "");
     setPage(0);
-  }, [type, urlCategory, urlModel]);
+  }, [type, urlCategory, urlModel, urlKeyword]);
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
@@ -223,33 +225,74 @@ const VehiclesPage = () => {
 
   const title =
     modelFilter
-      ? `Suzuki ${modelFilter} Models`
-      : category === "SCOOTER"
-        ? "Suzuki Scooters (Scooty)"
-        : category === "BIKE"
-          ? "Suzuki Motorcycles (Bikes)"
-          : category === "ELECTRIC"
-            ? "Suzuki Electric Vehicles (EV)"
-            : type === "NEW"
-              ? "New Suzuki Vehicles"
-              : type === "USED"
-                ? "Pre-Owned Vehicles"
-                : "Our Vehicles";
+      ? `${modelFilter} Models`
+      : search.trim().toLowerCase().includes("kinetic")
+        ? "Kinetic Electric Vehicles (EV)"
+        : category === "SCOOTER"
+          ? "Scooters (Scooty)"
+          : category === "BIKE"
+            ? "Motorcycles (Bikes)"
+            : category === "ELECTRIC"
+              ? "Electric Vehicles (EV)"
+              : type === "NEW"
+                ? "New Showroom Vehicles"
+                : type === "USED"
+                  ? "Pre-Owned Vehicles"
+                  : "Our Vehicles";
 
   const description =
-    "Explore Access 125, Avenis 125, Burgman Street, Gixxer, Gixxer SF & Electric mobility at Shri Hari Suzuki.";
+    "Explore Suzuki Access 125, Avenis 125, Burgman Street, Gixxer, Gixxer SF, e-Access & Kinetic EV electric mobility.";
 
   return (
     <main className="vehicles-page">
 
-      {/* PAGE HERO */}
-      <section className="page-hero">
-        <div className="container">
-          <span>SHRI HARI SUZUKI</span>
-          <h1>{title}</h1>
-          <p>{description}</p>
-        </div>
-      </section>
+      {/* PAGE HERO BANNER */}
+      {(() => {
+        const m = (modelFilter || "").toLowerCase();
+        let bannerImage = "";
+        let bannerAlt = "";
+
+        if (category === "ELECTRIC" || m.includes("ev") || m.includes("electric") || m.includes("e-access") || m.includes("dx") || m.includes("luna")) {
+          bannerImage = "/banners/ev-banner.jpg";
+          bannerAlt = "Electric Vehicles (EV) - Clean Eco Electric Mobility";
+        } else if (m.includes("access")) {
+          bannerImage = "/banners/access-banner.jpg";
+          bannerAlt = "All New Suzuki Access 125 - Pickup Bhi, Mileage Bhi";
+        } else if (m.includes("burgman")) {
+          bannerImage = "/banners/burgman-banner.jpg";
+          bannerAlt = "Suzuki Burgman Street EX - The Special One";
+        } else if (m.includes("avenis")) {
+          bannerImage = "/banners/avenis-banner.jpg";
+          bannerAlt = "Suzuki Avenis 125 - Street ka OG";
+        } else if (m.includes("gixxer") || category === "BIKE") {
+          bannerImage = "/banners/gixxer-banner.jpg";
+          bannerAlt = "Suzuki Gixxer & Gixxer SF - Har Safar Mai Zabardast Bharosa!";
+        }
+
+        if (bannerImage) {
+          return (
+            <section className="page-hero-banner-container">
+              <div className="banner-wrapper">
+                <img
+                  src={bannerImage}
+                  alt={bannerAlt}
+                  className="hero-banner-img"
+                />
+              </div>
+            </section>
+          );
+        }
+
+        return (
+          <section className="page-hero">
+            <div className="container">
+              <span>SHRI HARI SUZUKI</span>
+              <h1>{title}</h1>
+              <p>{description}</p>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* VEHICLES SECTION */}
       <section className="section">
@@ -375,7 +418,7 @@ const VehiclesPage = () => {
             <>
               <div className="vehicles-grid">
                 {vehicles.map((vehicle) => (
-                  <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                  <VehicleCard key={vehicle.id} vehicle={vehicle} showColors={true} />
                 ))}
               </div>
 

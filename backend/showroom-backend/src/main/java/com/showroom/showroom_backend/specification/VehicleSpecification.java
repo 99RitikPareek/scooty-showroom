@@ -57,11 +57,18 @@ public class VehicleSpecification {
                                 searchKeyword
                         );
 
+                Predicate brandPredicate =
+                        criteriaBuilder.like(
+                                criteriaBuilder.lower(root.get("brand").get("name")),
+                                searchKeyword
+                        );
+
                 predicates.add(
                         criteriaBuilder.or(
                                 namePredicate,
                                 modelPredicate,
-                                variantPredicate
+                                variantPredicate,
+                                brandPredicate
                         )
                 );
             }

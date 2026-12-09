@@ -54,11 +54,18 @@ public class AdminSeeder implements CommandLineRunner {
             }
         }
 
-        if (brandRepository.count() == 0) {
-            Brand suzuki = new Brand("Suzuki", "https://upload.wikimedia.org/wikipedia/commons/1/12/Suzuki_logo_2015.png");
-            suzuki.setActive(true);
-            brandRepository.save(suzuki);
-            log.info("Default brand created: Suzuki");
+        seedBrandIfMissing("Suzuki", "https://upload.wikimedia.org/wikipedia/commons/1/12/Suzuki_logo_2015.png");
+        if (brandRepository.findByNameIgnoreCase("Kinetic").isEmpty()) {
+            seedBrandIfMissing("Kinetic EV", null);
+        }
+    }
+
+    private void seedBrandIfMissing(String name, String logoUrl) {
+        if (brandRepository.findByNameIgnoreCase(name).isEmpty()) {
+            Brand brand = new Brand(name, logoUrl);
+            brand.setActive(true);
+            brandRepository.save(brand);
+            log.info("Default brand created: {}", name);
         }
     }
 }

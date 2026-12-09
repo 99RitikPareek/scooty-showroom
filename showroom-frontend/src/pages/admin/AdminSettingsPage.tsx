@@ -52,7 +52,7 @@ const AdminSettingsPage = () => {
     phone: "+91 98765 43210",
     email: "info@shriharisuzuki.com",
     address:
-      "Hotel The Sara, AB Road, near Kushmoda Chauki, Gaushala Mahaveerpura, Guna, Madhya Pradesh 473001",
+      "Plot No 27, AB Rd, Vindhyachal Colony, Gandhi Nagar, Kushmoda Chowki, Guna, Madhya Pradesh 473001",
     openingHours: "Monday - Saturday: 9:00 AM - 8:00 PM | Sunday: Closed",
     emailAlertsEnquiries: true,
     emailAlertsTestRides: true,
