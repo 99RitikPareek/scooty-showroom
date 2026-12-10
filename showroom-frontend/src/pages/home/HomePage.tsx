@@ -26,11 +26,14 @@ import VehicleCard from "../../components/vehicle/VehicleCard";
 import KineticVideoShowcase from "../../components/home/KineticVideoShowcase";
 import vehicleService from "../../services/vehicleService";
 import offerService from "../../services/offerService";
+import { getShowroomDisplayName, getShowroomUpperName } from "../../utils/branding";
 
 import type { Vehicle } from "../../types/vehicle";
 import type { OfferResponse } from "../../types/offer";
 
 const HomePage = () => {
+  const showroomName = getShowroomDisplayName();
+  const showroomUpper = getShowroomUpperName();
   const [featuredVehicles, setFeaturedVehicles] = useState<Vehicle[]>([]);
   const [loadingVehicles, setLoadingVehicles] = useState(true);
   const [vehicleError, setVehicleError] = useState("");
@@ -337,7 +340,7 @@ const HomePage = () => {
         <div className="container">
           <div className="section-heading">
             <span>WHY CHOOSE US</span>
-            <h2>Why Choose Shri Hari Suzuki Guna</h2>
+            <h2>Why Choose {showroomName} Guna</h2>
             <p>We make buying and servicing your vehicle simple, transparent, and rewarding.</p>
           </div>
 
@@ -550,7 +553,7 @@ const HomePage = () => {
       <section className="showroom-cta">
         <div className="container showroom-cta-content">
           <div>
-            <span>VISIT SHRI HARI SUZUKI GUNA</span>
+            <span>VISIT {showroomUpper} GUNA</span>
             <h2>Ready To Experience The Ride?</h2>
             <p>Visit our official dealership at Kushmoda Chowki for test rides, festive offers and professional assistance.</p>
 

@@ -14,6 +14,7 @@ import {
 
 import vehicleService from "../../services/vehicleService";
 import testRideService from "../../services/testRideService";
+import { getShowroomDisplayName, getShowroomUpperName, isKineticBrandName, isKineticHost } from "../../utils/branding";
 
 import type { Vehicle } from "../../types/vehicle";
 import type { TestRideRequest } from "../../types/testRide";
@@ -36,6 +37,17 @@ const TestRidePage = () => {
     preferredTime: "",
     message: "",
   });
+
+  const selectedVehicle = vehicles.find((v) => v.id === formData.vehicleId);
+  const showroomName = getShowroomDisplayName(selectedVehicle?.brandName);
+  const showroomUpper = getShowroomUpperName(selectedVehicle?.brandName);
+  const brandLabel = selectedVehicle
+    ? isKineticBrandName(selectedVehicle.brandName)
+      ? "Kinetic EV"
+      : selectedVehicle.brandName || "Suzuki"
+    : isKineticHost()
+      ? "Kinetic EV & Suzuki"
+      : "Suzuki";
 
   // =========================
   // LOAD AVAILABLE VEHICLES
@@ -137,12 +149,12 @@ const TestRidePage = () => {
 
         <section className="page-hero">
           <div className="container">
-            <span>SHRI HARI SUZUKI</span>
+            <span>{showroomUpper}</span>
 
             <h1>Book a Test Ride</h1>
 
             <p>
-              Experience your preferred Suzuki vehicle before
+              Experience your preferred {brandLabel} vehicle before
               making your decision.
             </p>
           </div>
@@ -193,12 +205,12 @@ const TestRidePage = () => {
 
         <div className="container">
 
-          <span>SHRI HARI SUZUKI</span>
+          <span>{showroomUpper}</span>
 
           <h1>Book a Test Ride</h1>
 
           <p>
-            Experience your preferred Suzuki vehicle before
+            Experience your preferred {brandLabel} vehicle before
             making your decision. Choose a convenient date
             and time for your test ride.
           </p>
@@ -226,7 +238,7 @@ const TestRidePage = () => {
             </h2>
 
             <p className="test-ride-description">
-              Book a test ride at Shri Hari Suzuki and
+              Book a test ride at {showroomName} and
               experience the performance, comfort and
               features of your preferred vehicle.
             </p>
@@ -296,7 +308,7 @@ const TestRidePage = () => {
 
               <div>
 
-                <h3>Shri Hari Suzuki</h3>
+                <h3>{showroomName}</h3>
 
                 <p>
                   Hotel The Sara, AB Road,

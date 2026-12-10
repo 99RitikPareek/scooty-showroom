@@ -11,6 +11,7 @@ import {
 
 import authService from "../../services/authService";
 import { getErrorMessage } from "../../utils/errorUtils";
+import { getShowroomUpperName } from "../../utils/branding";
 
 const AdminLoginPage = () => {
   const navigate = useNavigate();
@@ -76,7 +77,7 @@ const AdminLoginPage = () => {
             <ShieldCheck size={32} />
           </div>
 
-          <span>SHRI HARI SUZUKI</span>
+          <span>{getShowroomUpperName()}</span>
 
           <h1>Admin Portal</h1>
 

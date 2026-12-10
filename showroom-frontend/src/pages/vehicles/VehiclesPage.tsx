@@ -10,6 +10,7 @@ import VehicleFilters from "../../components/vehicle/VehicleFilters";
 import VehicleSkeleton from "../../components/vehicle/VehicleSkeleton";
 
 import vehicleService from "../../services/vehicleService";
+import { getShowroomUpperName } from "../../utils/branding";
 import type {
   Vehicle,
   VehicleFilters as VehicleFilterParams,
@@ -250,10 +251,19 @@ const VehiclesPage = () => {
       {(() => {
         const m = (modelFilter || "").toLowerCase();
         const kw = (search || "").toLowerCase();
+        const isKineticView =
+          kw.includes("kinetic") || m.includes("kinetic") || m.includes("dx") || m.includes("luna");
+        const isSuzukiView =
+          m.includes("access") || m.includes("burgman") || m.includes("avenis") || m.includes("gixxer") || category === "SCOOTER" || category === "BIKE";
+        const heroEyebrow = isKineticView
+          ? "SHRI HARI KINETIC"
+          : isSuzukiView
+            ? "SHRI HARI SUZUKI"
+            : getShowroomUpperName();
         let bannerImage = "";
         let bannerAlt = "";
 
-        if (kw.includes("kinetic") || m.includes("kinetic") || m.includes("dx") || m.includes("luna")) {
+        if (isKineticView) {
           bannerImage = "/banners/kinetic-ev-banner.jpg";
           bannerAlt = "The Legend of Kinetic DX - Kinetic Watts & Volts Electric Mobility";
         } else if (category === "ELECTRIC" || m.includes("ev") || m.includes("electric") || m.includes("e-access")) {
@@ -290,7 +300,7 @@ const VehiclesPage = () => {
         return (
           <section className="page-hero">
             <div className="container">
-              <span>SHRI HARI SUZUKI</span>
+              <span>{heroEyebrow}</span>
               <h1>{title}</h1>
               <p>{description}</p>
             </div>

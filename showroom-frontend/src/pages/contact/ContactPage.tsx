@@ -9,7 +9,16 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import {
+  getShowroomDisplayName,
+  getShowroomUpperName,
+  isKineticHost,
+} from "../../utils/branding";
+
 const ContactPage = () => {
+  const kineticHost = isKineticHost();
+  const showroomName = getShowroomDisplayName();
+  const showroomUpper = getShowroomUpperName();
   const showroomPhone = "9425131697";
   const showroomEmail = "Shriharisuzuki@gmail.com";
   const showroomAddress =
@@ -17,7 +26,7 @@ const ContactPage = () => {
 
   // Google Maps Directions link for exact Guna showroom location
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    "Shri Hari Suzuki Plot No 27 AB Rd Vindhyachal Colony Gandhi Nagar Kushmoda Chowki Guna Madhya Pradesh 473001"
+    `${showroomName} Plot No 27 AB Rd Vindhyachal Colony Gandhi Nagar Kushmoda Chowki Guna Madhya Pradesh 473001`
   )}`;
 
   // Interactive OpenStreetMap Embed URL centered at Guna, MP
@@ -42,7 +51,9 @@ const ContactPage = () => {
             marginBottom: "0.5rem",
           }}
         >
-          AUTHORIZED SUZUKI DEALERSHIP
+          {kineticHost
+            ? "AUTHORISED KINETIC EV & SUZUKI DEALERSHIP"
+            : "AUTHORIZED SUZUKI DEALERSHIP"}
         </span>
         <h1
           style={{
@@ -52,7 +63,7 @@ const ContactPage = () => {
             color: "var(--text-primary, #0f172a)",
           }}
         >
-          Contact Shri Hari Suzuki
+          Contact {showroomName}
         </h1>
         <p
           style={{
@@ -62,8 +73,9 @@ const ContactPage = () => {
             margin: "0 auto",
           }}
         >
-          Visit our main Guna showroom for sales, test rides, genuine spare parts,
-          financing options, and authorized Suzuki two-wheeler service.
+          {kineticHost
+            ? "Visit our main Guna showroom for Kinetic EV & Suzuki sales, test rides, genuine spare parts, financing options, and authorised service."
+            : "Visit our main Guna showroom for sales, test rides, genuine spare parts, financing options, and authorized Suzuki two-wheeler service."}
         </p>
       </section>
 
@@ -116,7 +128,7 @@ const ContactPage = () => {
                   letterSpacing: "1px",
                 }}
               >
-                SHRI HARI SUZUKI
+                {showroomUpper}
               </span>
               <h2
                 style={{
@@ -147,7 +159,11 @@ const ContactPage = () => {
             }}
           >
             <ShieldCheck size={16} />
-            <span>Authorized Suzuki Two-Wheeler Showroom</span>
+            <span>
+              {kineticHost
+                ? "Authorised Kinetic EV & Suzuki Showroom"
+                : "Authorized Suzuki Two-Wheeler Showroom"}
+            </span>
           </div>
 
           {/* CONTACT INFO ITEMS */}
@@ -395,7 +411,7 @@ const ContactPage = () => {
 
           <div style={{ flex: 1, width: "100%", minHeight: "400px", position: "relative" }}>
             <iframe
-              title="Shri Hari Suzuki Showroom Map Guna"
+              title={`${showroomName} Showroom Map Guna`}
               width="100%"
               height="100%"
               style={{ border: 0, minHeight: "400px" }}

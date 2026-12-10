@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
-import { Phone, Mail, MapPin } from "lucide-react";
+import { Phone, Mail, MapPin, Zap } from "lucide-react";
+import { isKineticHost } from "../../utils/branding";
 
 const Footer = () => {
+  const kineticHost = isKineticHost();
+
   return (
     <footer className="site-footer">
       <div className="footer-container">
@@ -9,27 +12,51 @@ const Footer = () => {
         {/* Brand */}
         <div className="footer-brand">
           <div className="footer-logo" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <img
-              src="/suzuki-logo.png"
-              alt="Suzuki Logo"
-              style={{
-                height: "42px",
-                width: "auto",
-                objectFit: "contain",
-                display: "block",
-                filter: "drop-shadow(0 2px 4px rgba(230, 0, 18, 0.3))",
-              }}
-            />
+            {kineticHost ? (
+              <div
+                style={{
+                  height: "42px",
+                  width: "42px",
+                  borderRadius: "10px",
+                  background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+                  color: "#ffffff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                  boxShadow: "0 4px 12px rgba(16, 185, 129, 0.35)",
+                }}
+              >
+                <Zap size={22} />
+              </div>
+            ) : (
+              <img
+                src="/suzuki-logo.png"
+                alt="Suzuki Logo"
+                style={{
+                  height: "42px",
+                  width: "auto",
+                  objectFit: "contain",
+                  display: "block",
+                  filter: "drop-shadow(0 2px 4px rgba(230, 0, 18, 0.3))",
+                }}
+              />
+            )}
 
             <div>
-              <h3>SHRI HARI SUZUKI</h3>
-              <span>Authorized Suzuki Showroom</span>
+              <h3>{kineticHost ? "SHRI HARI KINETIC" : "SHRI HARI SUZUKI"}</h3>
+              <span>
+                {kineticHost
+                  ? "Authorised Kinetic EV & Suzuki Showroom"
+                  : "Authorized Suzuki Showroom"}
+              </span>
             </div>
           </div>
 
           <p>
-            Discover the latest Suzuki scooters and quality pre-owned
-            vehicles with trusted service and transparent pricing.
+            {kineticHost
+              ? "Discover Kinetic EV electric scooters, Suzuki scooters & motorcycles, and quality pre-owned vehicles with trusted service and transparent pricing."
+              : "Discover the latest Suzuki scooters and quality pre-owned vehicles with trusted service and transparent pricing."}
           </p>
         </div>
 

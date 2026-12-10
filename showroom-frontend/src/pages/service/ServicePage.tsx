@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import serviceBookingService from "../../services/serviceBookingService";
 import vehicleService from "../../services/vehicleService";
+import { getShowroomUpperName, isKineticHost } from "../../utils/branding";
 import type {
   ServiceBooking,
   ServiceBookingRequest,
@@ -252,10 +253,12 @@ const ServicePage: React.FC = () => {
       {/* HERO SECTION */}
       <section className="page-hero">
         <div className="container">
-          <span className="hero-badge">SHRI HARI SUZUKI SERVICE CENTER</span>
+          <span className="hero-badge">{getShowroomUpperName()} SERVICE CENTER</span>
           <h1>Vehicle Service & Maintenance</h1>
           <p>
-            Book certified Suzuki service online or track your vehicle's live service progress in real time.
+            {isKineticHost()
+              ? "Book certified Kinetic EV & Suzuki two-wheeler service online or track your vehicle's live service progress in real time."
+              : "Book certified Suzuki service online or track your vehicle's live service progress in real time."}
           </p>
 
           {/* TAB SWITCHER BUTTONS */}

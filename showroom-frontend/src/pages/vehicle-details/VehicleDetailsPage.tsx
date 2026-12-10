@@ -27,6 +27,7 @@ import vehicleService from "../../services/vehicleService";
 import { getImageUrl } from "../../utils/imageUtils";
 import type { Vehicle } from "../../types/vehicle";
 import { generateVehicleBrochure } from "../../utils/brochureGenerator";
+import { getShowroomDisplayName, getShowroomUpperName } from "../../utils/branding";
 import { ChevronDown, ChevronUp, Download } from "lucide-react";
 
 interface CustomFeatureItem {
@@ -410,8 +411,11 @@ const VehicleDetailsPage = () => {
 
   const priceNum = Number(vehicle.price) || 0;
 
+  const showroomName = getShowroomDisplayName(vehicle.brandName);
+  const showroomUpper = getShowroomUpperName(vehicle.brandName);
+
   const whatsappMessage = encodeURIComponent(
-    `Hello Shri Hari Suzuki! I am interested in ${vehicle.brandName} ${vehicle.name} (${vehicle.model || ''}). Please share best price offer and test ride availability.`
+    `Hello ${showroomName}! I am interested in ${vehicle.brandName} ${vehicle.name} (${vehicle.model || ''}). Please share best price offer and test ride availability.`
   );
 
   return (
@@ -420,7 +424,7 @@ const VehicleDetailsPage = () => {
       {/* PAGE HERO */}
       <section className="page-hero">
         <div className="container">
-          <span>SHRI HARI SUZUKI • OFFICIAL SHOWROOM</span>
+          <span>{showroomUpper} • OFFICIAL SHOWROOM</span>
           <h1>
             {vehicle.brandName} {vehicle.name}
           </h1>

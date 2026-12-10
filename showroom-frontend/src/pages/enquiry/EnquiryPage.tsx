@@ -18,6 +18,7 @@ import enquiryService from "../../services/enquiryService";
 import type { Vehicle } from "../../types/vehicle";
 import type { EnquiryRequest } from "../../types/enquiry";
 import { getErrorMessage } from "../../utils/errorUtils";
+import { getShowroomDisplayName } from "../../utils/branding";
 
 const EnquiryPage = () => {
   const { vehicleId: urlVehicleId } = useParams();
@@ -202,7 +203,9 @@ const EnquiryPage = () => {
             : "Vehicle Enquiry"}
         </h1>
         <p>
-          Fill in your contact details below and our Shri Hari Suzuki showroom team will contact you with pricing, offers, and details.
+          Fill in your contact details below and our{" "}
+          {getShowroomDisplayName(selectedVehicle?.brandName)} showroom team will
+          contact you with pricing, offers, and details.
         </p>
       </section>
 

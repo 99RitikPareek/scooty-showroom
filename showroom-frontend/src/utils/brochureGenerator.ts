@@ -2,6 +2,12 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { Vehicle } from "../types/vehicle";
 import { getImageUrl } from "./imageUtils";
+import {
+  getShowroomDisplayName,
+  getShowroomUpperName,
+  getShowroomWebsite,
+  isKineticBrandName,
+} from "./branding";
 
 const loadImageAsBase64 = (url: string): Promise<string | null> => {
   return new Promise((resolve) => {
@@ -44,22 +50,37 @@ export const generateVehicleBrochure = async (vehicle: Vehicle) => {
   const pageWidth = doc.internal.pageSize.getWidth();
   let y = 14;
 
-  // 1. Red Header Banner
-  doc.setFillColor(220, 38, 38);
+  const isKinetic = isKineticBrandName(vehicle.brandName);
+  const showroomName = getShowroomDisplayName(vehicle.brandName);
+  const showroomUpper = getShowroomUpperName(vehicle.brandName);
+  const showroomWebsite = getShowroomWebsite(vehicle.brandName);
+
+  // 1. Brand-Aware Header Banner (Emerald for Kinetic EV, Red for Suzuki)
+  if (isKinetic) {
+    doc.setFillColor(5, 150, 105);
+  } else {
+    doc.setFillColor(220, 38, 38);
+  }
   doc.rect(0, 0, pageWidth, 28, "F");
 
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(18);
   doc.setFont("helvetica", "bold");
-  doc.text("SHRI HARI SUZUKI", 14, 15);
+  doc.text(showroomUpper, 14, 15);
 
   doc.setFontSize(8.5);
   doc.setFont("helvetica", "normal");
-  doc.text("Official Authorised Suzuki Two-Wheeler Showroom", 14, 21);
+  doc.text(
+    isKinetic
+      ? "Official Authorised Kinetic EV Showroom"
+      : "Official Authorised Suzuki Two-Wheeler Showroom",
+    14,
+    21
+  );
 
   doc.setFontSize(8);
   doc.text("Plot No 27, AB Rd, Kushmoda Chowki, Guna (M.P.) 473001 • Phone: +91 9425131697", pageWidth - 14, 16, { align: "right" });
-  doc.text("Website: https://shriharisuzuki.com", pageWidth - 14, 21, { align: "right" });
+  doc.text(`Website: ${showroomWebsite}`, pageWidth - 14, 21, { align: "right" });
 
   y = 34;
 
@@ -242,7 +263,7 @@ export const generateVehicleBrochure = async (vehicle: Vehicle) => {
           { title: `${brandLabel} Ride Connect Console`, description: "Turn-by-turn navigation alerts, call & SMS notifications right on instrument cluster." },
           { title: "SEP FI Engine Technology", description: "Eco Performance engine delivers maximum power output with high fuel efficiency." },
           { title: "Spacious Storage & USB Charging", description: "Large under-seat storage paired with front rack & USB mobile charging port." },
-          { title: `5-Year Official ${brandLabel} Warranty`, description: "Authorized dealership warranty & comprehensive service support at Shri Hari Suzuki Guna." },
+          { title: `5-Year Official ${brandLabel} Warranty`, description: `Authorized dealership warranty & comprehensive service support at ${showroomName} Guna.` },
         ];
   }
 
@@ -266,7 +287,11 @@ export const generateVehicleBrochure = async (vehicle: Vehicle) => {
 
       doc.setFontSize(8.5);
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(220, 38, 38);
+      if (isKinetic) {
+        doc.setTextColor(5, 150, 105);
+      } else {
+        doc.setTextColor(220, 38, 38);
+      }
       
       const titleText = `• ${f.title.toUpperCase()}`;
       const splitTitle = doc.splitTextToSize(titleText, pageWidth - 28);
@@ -293,7 +318,7 @@ export const generateVehicleBrochure = async (vehicle: Vehicle) => {
   doc.setFontSize(7.5);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(15, 23, 42);
-  doc.text("SHRI HARI SUZUKI • Official Authorised Dealer Guna", 14, 288);
+  doc.text(`${showroomUpper} • Official Authorised Dealer Guna`, 14, 288);
 
   doc.setFont("helvetica", "normal");
   doc.setTextColor(100, 116, 139);

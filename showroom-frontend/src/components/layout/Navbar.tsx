@@ -8,10 +8,14 @@ import {
   BadgePercent,
   Wrench,
   CalendarDays,
+  Zap,
 } from "lucide-react";
+
+import { isKineticHost } from "../../utils/branding";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const kineticHost = isKineticHost();
 
   const closeMobileMenu = () => {
     setMobileOpen(false);
@@ -53,21 +57,39 @@ const Navbar = () => {
             className="navbar-brand"
             onClick={closeMobileMenu}
           >
-            <img
-              src="/suzuki-logo.png"
-              alt="Suzuki Logo"
-              style={{
-                height: "42px",
-                width: "auto",
-                objectFit: "contain",
-                display: "block",
-                filter: "drop-shadow(0 2px 6px rgba(230, 0, 18, 0.25))",
-              }}
-            />
+            {kineticHost ? (
+              <div
+                style={{
+                  height: "42px",
+                  width: "42px",
+                  borderRadius: "10px",
+                  background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+                  color: "#ffffff",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  boxShadow: "0 4px 12px rgba(16, 185, 129, 0.3)",
+                }}
+              >
+                <Zap size={22} />
+              </div>
+            ) : (
+              <img
+                src="/suzuki-logo.png"
+                alt="Suzuki Logo"
+                style={{
+                  height: "42px",
+                  width: "auto",
+                  objectFit: "contain",
+                  display: "block",
+                  filter: "drop-shadow(0 2px 6px rgba(230, 0, 18, 0.25))",
+                }}
+              />
+            )}
 
             <div className="brand-text">
               <strong>SHRIHARI</strong>
-              <span>SUZUKI</span>
+              <span>{kineticHost ? "KINETIC" : "SUZUKI"}</span>
             </div>
           </Link>
 
